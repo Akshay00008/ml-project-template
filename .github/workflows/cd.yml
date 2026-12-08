@@ -1,0 +1,12 @@
+# Continuous delivery skeleton (Phase 07). Manual trigger only.
+# Rollout: staging -> canary 5% -> 25% -> 100%. Write and test the rollback steps before the first release.
+name: cd
+on: workflow_dispatch
+
+jobs:
+  deploy_staging:
+    runs-on: ubuntu-latest
+    environment: staging          # add required reviewers in the repository settings
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Replace with your deploy commands" && exit 1

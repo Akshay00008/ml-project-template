@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en"><!--
+  Classical ML workflow: the 8 phases from idea to monitoring
+  HOW THIS FILE IS ORGANISED
+    <style>        colours and layout. One colour per domain.
+    #topbar        sticky phase navigation
+    .hero          page title and how to read it
+    #tl            the 8 phases. Each .phase-row is one phase, marked with a PHASE NN comment.
+                   Inside a phase, each .itpanel is one tab.
+    .tips-section  quick tips
+    <script>       open/close phases, switch tabs, copy prompts
+  Open it in any browser; no build step is needed.
+-->
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Classical ML Workflow — Team Reference</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
+:root{--bg:#06080f;--surf:#0a0d17;--card:#0d1020;--border:#181c2e;--bhi:#232740;--faint:#12162a;--txt:#d8ddf5;--muted:#505878;--soft:#8890b5;--ml:#2de08a;--cv:#5ba8ff;--gen:#ff9f43;--ml-bg:rgba(45,224,138,.055);--cv-bg:rgba(91,168,255,.055);--gen-bg:rgba(255,159,67,.055);--ml-bd:rgba(45,224,138,.2);--cv-bd:rgba(91,168,255,.2);--gen-bd:rgba(255,159,67,.2);--mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;--head:'Syne',sans-serif;--r8:8px;--r12:12px;--r16:16px;--r20:20px}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);min-height:100vh;overflow-x:hidden;line-height:1.6}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,.028) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0}
+#topbar{position:sticky;top:0;z-index:200;background:rgba(6,8,15,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0;padding:0 20px;height:50px}
+.tb-brand{font-family:var(--head);font-size:13px;font-weight:700;color:var(--txt);margin-right:20px;white-space:nowrap;flex-shrink:0}
+.tb-brand span{background:linear-gradient(90deg,var(--ml),var(--cv),var(--gen));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.tb-phases{display:flex;gap:2px;flex:1;overflow:auto;scrollbar-width:none}
+.tb-phases::-webkit-scrollbar{display:none}
+.tbp{padding:5px 10px;border-radius:6px;cursor:pointer;font-family:var(--mono);font-size:9px;letter-spacing:.5px;color:var(--muted);white-space:nowrap;transition:all .2s;border:1px solid transparent}
+.tbp:hover{color:var(--txt);background:rgba(255,255,255,.04)}.tbp.act{color:var(--txt);background:rgba(255,255,255,.07);border-color:var(--bhi)}
+.tb-legend{display:flex;align-items:center;gap:12px;margin-left:12px;border-left:1px solid var(--border);padding-left:12px;flex-shrink:0}
+.tbl{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;letter-spacing:.5px}
+.tbl-d{width:7px;height:7px;border-radius:2px}
+.tbl-ml .tbl-d{background:var(--ml)}.tbl-cv .tbl-d{background:var(--cv)}.tbl-gen .tbl-d{background:var(--gen)}
+.tbl-ml{color:var(--ml)}.tbl-cv{color:var(--cv)}.tbl-gen{color:var(--gen)}
+.hero{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:56px 24px 36px;text-align:center}
+.hero-kicker{font-family:var(--mono);font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:14px;animation:fadeUp .5s ease both}
+.hero-kicker::before,.hero-kicker::after{content:'';width:44px;height:1px;background:var(--bhi)}
+.hero h1{font-family:var(--head);font-size:clamp(34px,5.5vw,60px);font-weight:800;letter-spacing:-1.5px;line-height:1.06;margin-bottom:14px;color:#eef0ff;animation:fadeUp .5s .06s ease both}
+.hero h1 .grad{background:linear-gradient(110deg,var(--ml) 0%,var(--cv) 50%,var(--gen) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:2;max-width:600px;margin:0 auto 32px;animation:fadeUp .5s .12s ease both}
+.domain-pills{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;animation:fadeUp .5s .18s ease both;margin-bottom:24px}
+.dp{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:10px;font-family:var(--sans);font-size:12px;font-weight:500;border:1px solid}
+.dp-ml{color:var(--ml);background:var(--ml-bg);border-color:var(--ml-bd)}.dp-cv{color:var(--cv);background:var(--cv-bg);border-color:var(--cv-bd)}.dp-gen{color:var(--gen);background:var(--gen-bg);border-color:var(--gen-bd)}
+.dp-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+.dp-ml .dp-dot{background:var(--ml)}.dp-cv .dp-dot{background:var(--cv)}.dp-gen .dp-dot{background:var(--gen)}
+.dp small{font-family:var(--mono);font-size:9px;opacity:.65}
+.tl{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:0 20px 80px}
+.tl::before{content:'';position:absolute;left:68px;top:0;bottom:80px;width:1px;background:linear-gradient(to bottom,transparent 0%,var(--bhi) 4%,var(--bhi) 96%,transparent 100%)}
+.phase-row{display:grid;grid-template-columns:88px 1fr;gap:18px;margin-bottom:18px;animation:slideIn .45s ease both}
+.phase-row:nth-child(1){animation-delay:.05s}.phase-row:nth-child(2){animation-delay:.1s}.phase-row:nth-child(3){animation-delay:.15s}.phase-row:nth-child(4){animation-delay:.2s}.phase-row:nth-child(5){animation-delay:.25s}.phase-row:nth-child(6){animation-delay:.3s}.phase-row:nth-child(7){animation-delay:.35s}.phase-row:nth-child(8){animation-delay:.4s}
+.pnode{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;z-index:1}
+.picon{width:58px;height:58px;border-radius:15px;background:var(--faint);border:1px solid var(--bhi);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;transition:all .3s}
+.phase-row:hover .picon{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
+.pnum{font-family:var(--mono);font-size:9px;letter-spacing:1px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r20);overflow:hidden;transition:border-color .25s}
+.card:hover{border-color:var(--bhi)}
+.card-stripe{height:3px}
+.card-header{padding:18px 24px 14px;cursor:pointer;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;user-select:none}
+.ch-left{flex:1}
+.phase-eyebrow{font-family:var(--mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.phase-name{font-family:var(--head);font-size:18px;font-weight:700;letter-spacing:-.3px;line-height:1.2;margin-bottom:4px;color:#eef0ff}
+.phase-tagline{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.3px;line-height:1.7}
+.toggler{width:28px;height:28px;border-radius:7px;flex-shrink:0;margin-top:2px;background:var(--faint);border:1px solid var(--bhi);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);transition:all .3s}
+.card.open .toggler{transform:rotate(180deg);background:rgba(255,255,255,.06);color:var(--txt)}
+.card-body{display:none;border-top:1px solid var(--border)}
+.card.open .card-body{display:block}
+.itabs{display:flex;gap:0;border-bottom:1px solid var(--border);overflow-x:auto;padding:0 6px;background:rgba(0,0,0,.18);scrollbar-width:none}
+.itabs::-webkit-scrollbar{display:none}
+.itab{padding:11px 14px;font-family:var(--mono);font-size:10px;letter-spacing:.4px;cursor:pointer;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-1px}
+.itab:hover{color:var(--txt)}.itab.act{color:var(--txt);border-bottom-color:rgba(255,255,255,.4)}
+.itpanel{display:none;padding:20px 24px}.itpanel.show{display:block}
+.slabel{font-family:var(--mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.slabel::after{content:'';flex:1;height:1px;background:var(--border)}
+.steps{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:var(--r12);transition:all .2s}
+.step:hover{background:rgba(255,255,255,.035);border-color:var(--bhi)}
+.step-num{width:22px;height:22px;border-radius:6px;flex-shrink:0;background:var(--faint);color:var(--muted);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;font-weight:500;margin-top:2px}
+.step-content{flex:1}
+.step-title{font-family:var(--sans);font-size:13px;font-weight:600;color:#d0d5f0;margin-bottom:3px}
+.step-desc{font-family:var(--mono);font-size:10.5px;color:var(--muted);line-height:1.7}
+.step-why{display:inline-block;margin-top:6px;padding:4px 10px;background:rgba(255,255,255,.03);border:1px solid var(--bhi);border-radius:5px;font-family:var(--mono);font-size:9.5px;color:var(--soft)}
+.step-why::before{content:'WHY → ';color:var(--muted)}
+.dsplit{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:800px){.dsplit{grid-template-columns:1fr}}
+@media(min-width:801px) and (max-width:1020px){.dsplit{grid-template-columns:1fr 1fr}}
+.dblock{border-radius:var(--r16);overflow:hidden;border:1px solid}
+.dblock-ml{border-color:var(--ml-bd);background:var(--ml-bg)}.dblock-cv{border-color:var(--cv-bd);background:var(--cv-bg)}.dblock-gen{border-color:var(--gen-bd);background:var(--gen-bg)}
+.dblock-head{padding:9px 13px;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:1.5px;font-weight:500}
+.dblock-ml .dblock-head{background:rgba(45,224,138,.08);color:var(--ml);border-bottom:1px solid var(--ml-bd)}
+.dblock-cv .dblock-head{background:rgba(91,168,255,.08);color:var(--cv);border-bottom:1px solid var(--cv-bd)}
+.dblock-gen .dblock-head{background:rgba(255,159,67,.08);color:var(--gen);border-bottom:1px solid var(--gen-bd)}
+.dh-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+.dblock-ml .dh-dot{background:var(--ml)}.dblock-cv .dh-dot{background:var(--cv)}.dblock-gen .dh-dot{background:var(--gen)}
+.dblock-body{padding:12px 13px}
+.di{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.di:last-child{border-bottom:none;padding-bottom:0}
+.di-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:7px}
+.dblock-ml .di-dot{background:var(--ml)}.dblock-cv .di-dot{background:var(--cv)}.dblock-gen .di-dot{background:var(--gen)}
+.di-content{flex:1}
+.di-title{font-family:var(--sans);font-size:12.5px;font-weight:600;color:#c0c6e0;margin-bottom:2px}
+.di-desc{font-family:var(--mono);font-size:10px;color:var(--muted);line-height:1.6}
+.prompts{display:flex;flex-direction:column;gap:12px}
+.pblock{background:#040509;border-radius:var(--r12);overflow:hidden;border:1px solid}
+.pblock-u{border-color:rgba(255,255,255,.08)}.pblock-ml{border-color:rgba(45,224,138,.18)}.pblock-cv{border-color:rgba(91,168,255,.18)}.pblock-gen{border-color:rgba(255,159,67,.18)}
+.pb-head{display:flex;align-items:center;gap:7px;padding:8px 13px;border-bottom:1px solid rgba(255,255,255,.04)}
+.pblock-u .pb-head{background:rgba(255,255,255,.02)}.pblock-ml .pb-head{background:rgba(45,224,138,.04)}.pblock-cv .pb-head{background:rgba(91,168,255,.04)}.pblock-gen .pb-head{background:rgba(255,159,67,.04)}
+.pb-dot{width:7px;height:7px;border-radius:50%;opacity:.7}
+.pblock-u .pb-dot{background:var(--muted)}.pblock-ml .pb-dot{background:var(--ml)}.pblock-cv .pb-dot{background:var(--cv)}.pblock-gen .pb-dot{background:var(--gen)}
+.pb-label{font-family:var(--mono);font-size:9px;letter-spacing:.8px;flex:1}
+.pblock-u .pb-label{color:var(--muted)}.pblock-ml .pb-label{color:var(--ml)}.pblock-cv .pb-label{color:var(--cv)}.pblock-gen .pb-label{color:var(--gen)}
+.pb-purpose{font-family:var(--mono);font-size:9px;color:var(--muted);opacity:.65;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:380px}
+.pb-copy{font-family:var(--mono);font-size:9px;padding:3px 8px;border:1px solid var(--bhi);border-radius:4px;background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;flex-shrink:0}
+.pb-copy:hover{color:var(--txt);border-color:var(--soft)}
+.pb-code{padding:13px 15px;font-family:var(--mono);font-size:11px;line-height:1.9;white-space:pre-wrap;color:var(--muted)}
+.pblock-ml .pb-code{color:#4fb878}.pblock-cv .pb-code{color:#4888d0}.pblock-gen .pb-code{color:#c08030}
+.pb-code .cm{opacity:.4;color:var(--muted)!important}.pb-code .kw{color:#eef0ff;font-weight:600}
+.del-grid{display:flex;flex-wrap:wrap;gap:7px}
+.del{font-family:var(--mono);font-size:10px;padding:5px 11px;border-radius:99px;border:1px solid;display:flex;align-items:center;gap:5px}
+.del-u{color:var(--soft);border-color:var(--bhi);background:var(--faint)}.del-ml{color:var(--ml);border-color:var(--ml-bd);background:var(--ml-bg)}.del-cv{color:var(--cv);border-color:var(--cv-bd);background:var(--cv-bg)}.del-gen{color:var(--gen);border-color:var(--gen-bd);background:var(--gen-bg)}
+.mistakes{display:flex;flex-direction:column;gap:10px}
+.mistake{display:flex;gap:12px;padding:13px;background:rgba(248,100,100,.04);border:1px solid rgba(248,100,100,.15);border-radius:var(--r12)}
+.m-icon{font-size:17px;flex-shrink:0;margin-top:1px}
+.m-problem{font-family:var(--sans);font-size:12.5px;font-weight:600;color:#f06060;margin-bottom:3px}
+.m-fix{font-family:var(--mono);font-size:10.5px;color:var(--muted);line-height:1.65}
+.m-fix strong{color:#60d080}
+.note{display:flex;gap:10px;border-radius:var(--r12);padding:12px 15px}
+.note-warn{background:rgba(248,113,113,.05);border:1px solid rgba(248,113,113,.2);color:#a07070}.note-info{background:rgba(91,168,255,.05);border:1px solid rgba(91,168,255,.2);color:#6088aa}.note-tip{background:rgba(45,224,138,.05);border:1px solid rgba(45,224,138,.2);color:#5aaa80}
+.note-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+.note-txt{font-family:var(--mono);font-size:11px;line-height:1.8;flex:1}
+.checklist{display:flex;flex-direction:column;gap:7px}
+.cli{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:var(--r8);border:1px solid var(--border);transition:all .2s}
+.cli:hover{border-color:var(--bhi)}
+.cli-u{background:rgba(255,255,255,.02)}.cli-ml{background:var(--ml-bg);border-color:var(--ml-bd)}.cli-cv{background:var(--cv-bg);border-color:var(--cv-bd)}.cli-gen{background:var(--gen-bg);border-color:var(--gen-bd)}
+.cli-box{width:15px;height:15px;border-radius:4px;flex-shrink:0;margin-top:2px;border:1.5px solid}
+.cli-u .cli-box{border-color:var(--bhi)}.cli-ml .cli-box{border-color:rgba(45,224,138,.4)}.cli-cv .cli-box{border-color:rgba(91,168,255,.4)}.cli-gen .cli-box{border-color:rgba(255,159,67,.4)}
+.cli-txt{font-family:var(--mono);font-size:11px;line-height:1.6}
+.cli-u .cli-txt{color:var(--soft)}.cli-ml .cli-txt{color:rgba(45,224,138,.8)}.cli-cv .cli-txt{color:rgba(91,168,255,.8)}.cli-gen .cli-txt{color:rgba(255,159,67,.8)}
+.tools-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.tool{font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:5px;background:rgba(255,255,255,.03);border:1px solid var(--bhi);color:var(--soft)}
+.tool-ml{background:rgba(45,224,138,.04);border-color:rgba(45,224,138,.18);color:var(--ml)}.tool-cv{background:rgba(91,168,255,.04);border-color:rgba(91,168,255,.18);color:var(--cv)}.tool-gen{background:rgba(255,159,67,.04);border-color:rgba(255,159,67,.18);color:var(--gen)}
+.eval-tabs{display:flex;gap:0;border-radius:10px;overflow:hidden;border:1px solid var(--bhi);margin-bottom:20px}
+.et{flex:1;padding:10px 13px;font-family:var(--mono);font-size:10px;letter-spacing:.8px;cursor:pointer;text-align:center;background:var(--faint);color:var(--muted);border-right:1px solid var(--bhi);transition:all .2s}
+.et:last-child{border-right:none}.et:hover{color:var(--txt)}
+.et.eml{background:var(--ml-bg);color:var(--ml)}.et.ecv{background:var(--cv-bg);color:var(--cv)}.et.egen{background:var(--gen-bg);color:var(--gen)}
+.epanel{display:none}.epanel.show{display:block}
+.etable{width:100%;border-collapse:collapse}
+.etable thead tr{background:rgba(255,255,255,.025)}
+.etable th{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);font-weight:500}
+.etable td{padding:9px 12px;vertical-align:top;border-bottom:1px solid rgba(255,255,255,.02);color:var(--muted);line-height:1.6;font-family:var(--mono);font-size:10.5px}
+.etable tr:last-child td{border-bottom:none}.etable tbody tr:hover td{background:rgba(255,255,255,.02);color:var(--txt)}
+.em-name{font-weight:600;color:var(--txt);display:block;margin-bottom:1px}
+.eval2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:700px){.eval2{grid-template-columns:1fr}}
+.ecol-head{font-family:var(--mono);font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;padding:8px 12px;border-radius:9px 9px 0 0}
+.ech-auto{background:rgba(45,224,138,.06);color:var(--ml);border:1px solid rgba(45,224,138,.2);border-bottom:none}.ech-human{background:rgba(255,159,67,.06);color:var(--gen);border:1px solid rgba(255,159,67,.2);border-bottom:none}.ech-cv{background:rgba(91,168,255,.06);color:var(--cv);border:1px solid rgba(91,168,255,.2);border-bottom:none}
+.ecol-body{border-radius:0 0 9px 9px;overflow:hidden}
+.ecb-ml{border:1px solid rgba(45,224,138,.18)}.ecb-cv{border:1px solid rgba(91,168,255,.18)}.ecb-gen{border:1px solid rgba(255,159,67,.18)}
+.erow{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.03)}.erow:last-child{border-bottom:none}
+.er-name{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--txt);display:block;margin-bottom:2px}
+.er-desc{font-family:var(--mono);font-size:10px;color:var(--muted);line-height:1.6}
+.er-thresh{font-family:var(--mono);font-size:10px;margin-top:4px}
+.badge{display:inline-block;font-size:9px;padding:2px 7px;border-radius:4px;border:1px solid;white-space:nowrap}
+.b-auto{background:rgba(45,224,138,.08);color:var(--ml);border-color:rgba(45,224,138,.25)}.b-human{background:rgba(255,159,67,.08);color:var(--gen);border-color:rgba(255,159,67,.25)}.b-both{background:rgba(91,168,255,.08);color:var(--cv);border-color:rgba(91,168,255,.25)}.b-warn{background:rgba(248,100,100,.08);color:#f08080;border-color:rgba(248,100,100,.25)}.b-crit{background:rgba(248,100,100,.14);color:#ff7070;border-color:rgba(248,100,100,.4);font-weight:600}
+.atable{width:100%;border-collapse:collapse}.atable th{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:9px 12px;text-align:left;border-bottom:1px solid var(--border)}.atable td{padding:9px 12px;font-family:var(--mono);font-size:10.5px;border-bottom:1px solid rgba(255,255,255,.025);color:var(--muted);vertical-align:top}.atable tr:last-child td{border-bottom:none}.atable tbody tr:hover td{background:rgba(255,255,255,.015)}
+.tips-section{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:0 20px 80px}
+.tips-title{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;text-align:center;margin-bottom:22px}
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:11px}
+.tip-card{padding:18px;background:var(--card);border:1px solid var(--border);border-radius:var(--r16);transition:all .25s}
+.tip-card:hover{border-color:var(--bhi);transform:translateY(-2px)}
+.tip-icon{font-size:19px;margin-bottom:7px}
+.tip-title{font-family:var(--head);font-size:13px;font-weight:700;margin-bottom:6px;color:#d0d5f0}
+.tip-body{font-family:var(--mono);font-size:10px;color:var(--muted);line-height:1.8}
+.tip-body code{font-size:9.5px;padding:1px 5px;border-radius:3px;background:rgba(255,255,255,.06);color:var(--txt)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:620px){.tl::before{left:26px}.phase-row{grid-template-columns:44px 1fr;gap:8px}.picon{width:40px;height:40px;font-size:17px}.tb-legend{display:none}}
+
+/* ---- Planning & Scheduling colour (4th domain) ---- */
+:root{--aps:#c792ff}
+.tbl-aps{color:var(--aps)}.tbl-aps .tbl-d,.dp-aps .dp-dot,.dblock-aps .dh-dot,.dblock-aps .di-dot,.pblock-aps .pb-dot{background:var(--aps)}
+.dp-aps,.del-aps,.tool-aps{color:var(--aps);background:rgba(199,146,255,.055);border-color:rgba(199,146,255,.25)}
+.dblock-aps{border-color:rgba(199,146,255,.2);background:rgba(199,146,255,.055)}
+.dblock-aps .dblock-head{background:rgba(199,146,255,.08);color:var(--aps);border-bottom:1px solid rgba(199,146,255,.2)}
+.pblock-aps{border-color:rgba(199,146,255,.18)}.pblock-aps .pb-label{color:var(--aps)}.pblock-aps .pb-code{color:#a988d0}
+.cli-aps{background:rgba(199,146,255,.055);border-color:rgba(199,146,255,.2)}.cli-aps .cli-box{border-color:rgba(199,146,255,.4)}.cli-aps .cli-txt{color:rgba(199,146,255,.85)}
+.et.eaps{background:rgba(199,146,255,.08);color:var(--aps)}
+/* ---- Layout of the domain blocks: 4 domains = 2 columns, 1 domain = full width ---- */
+.dsplit{grid-template-columns:1fr 1fr!important}
+body.single .dsplit{grid-template-columns:1fr!important}
+@media(max-width:800px){.dsplit{grid-template-columns:1fr!important}}
+.howto{max-width:760px;margin:0 auto;text-align:left}
+</style>
+</head>
+<body class="single">
+<div id="topbar">
+<div class="tb-brand">Classical ML · Team Ref</div>
+<div class="tb-phases">
+<div class="tbp" onclick="jmp(0)">01 · Use Case</div>
+<div class="tbp" onclick="jmp(1)">02 · Architecture</div>
+<div class="tbp" onclick="jmp(2)">03 · Data</div>
+<div class="tbp" onclick="jmp(3)">04 · Build</div>
+<div class="tbp" onclick="jmp(4)">05 · Testing</div>
+<div class="tbp" onclick="jmp(5)">06 · Evaluation ★</div>
+<div class="tbp" onclick="jmp(6)">07 · Deploy</div>
+<div class="tbp" onclick="jmp(7)">08 · Monitor</div>
+</div>
+<div class="tb-legend">
+<div class="tbl tbl-ml"><div class="tbl-d"></div>ML</div>
+
+
+</div>
+</div>
+<div class="hero">
+<div class="hero-kicker">Claude Code · Universal Workflow · Team Reference v2.0</div>
+<h1>One Process.<br/><span class="grad">Classical ML.</span></h1>
+<div class="hero-sub">The 8 shared phases, with the extra steps for Classical ML (tabular · time-series · NLP-classic).</div>
+<div class="domain-pills">
+<div class="dp dp-ml"><div class="dp-dot"></div>Classical ML <small>tabular · time-series · NLP-classic</small></div>
+
+
+</div>
+<div class="note note-info howto"><div class="note-icon">📖</div><div class="note-txt">How to read: work through phases 01 to 08 in order. Click a phase to open it. Inside, <strong>Steps</strong> says what to do, <strong>Domain Split</strong> adds domain detail, <strong>Mistakes</strong> says what to avoid, <strong>Claude Code</strong> has copy-ready prompts, and <strong>Deliverables</strong> is the exit checklist.</div></div></div>
+<div class="tl" id="tl">
+<!-- PHASE 01 -->
+<div class="phase-row" id="ph0">
+<div class="pnode"><div class="picon">🎯</div><div class="pnum">01</div></div>
+<div class="card open">
+<div class="card-stripe" style="background:linear-gradient(90deg,var(--ml),var(--cv),var(--gen))"></div>
+<div class="card-header" onclick="tog(this)">
+<div class="ch-left">
+<div class="phase-eyebrow">Phase 01 · Discovery — Universal for all domains</div>
+<div class="phase-name">Use Case Definition &amp; Scoping</div>
+<div class="phase-tagline">Before a single line of code: define the problem, align stakeholders, validate data, and get a signed Go/No-Go. Every hour here saves 40 hours in Phase 4.</div>
+</div><div class="toggler">▾</div>
+</div>
+<div class="card-body">
+<div class="itabs">
+<div class="itab act" onclick="itab(this,'p1-ov')">📋 Steps</div>
+<div class="itab" onclick="itab(this,'p1-dom')">🔀 Domain Split</div>
+<div class="itab" onclick="itab(this,'p1-mis')">⚠️ Mistakes</div>
+<div class="itab" onclick="itab(this,'p1-pr')">🤖 Claude Code</div>
+<div class="itab" onclick="itab(this,'p1-dl')">✅ Deliverables</div>
+</div>
+<!-- Phase 01 tab — Steps: what everyone does in this phase --><div class="itpanel show" id="p1-ov">
+<div class="note note-info"><div class="note-icon">ℹ️</div><div class="note-txt">This phase prevents the most expensive mistake in AI/ML: building the wrong thing. The output is a signed Use Case Brief — the project contract between team and stakeholders.</div></div>
+<div class="slabel" style="margin-top:18px">Universal steps — all domains follow these exactly</div>
+<div class="steps">
+<div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Write the problem statement</div><div class="step-desc">One clear paragraph: the pain being solved, who experiences it, what happens today without AI, what success looks like. No technical language. Must be readable by a business stakeholder.</div><div class="step-why">A vague problem statement causes scope creep and misaligned success metrics. Precise language forces real alignment before work begins.</div></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Map all stakeholders and their goals</div><div class="step-desc">Sponsor (budget), business owner (success definition), data owners (access control), end-users (daily use), compliance/legal (constraints), ops/infra (runs it in prod). Document what each cares about and what each can block.</div><div class="step-why">Discovering a compliance blocker in Phase 6 has killed real projects. Find all blockers now — stakeholder mapping is cheap insurance.</div></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">Define 3-tier success metrics</div><div class="step-desc">Business KPI (e.g. "reduce churn by 15%") → Product metric (e.g. "90% of flagged accounts reviewed by analyst") → Technical metric (e.g. "F1 ≥ 0.82 on holdout"). All three must trace to each other. Document together, get stakeholder agreement on all three.</div><div class="step-why">Technical metrics that don't trace back to a business KPI are theatre. Teams optimise the wrong thing and don't discover it until launch.</div></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">Audit data availability — with the actual data owner present</div><div class="step-desc">For each source: confirm access is granted (not assumed), document volume and date range, flag PII/GDPR exposure, note freshness cadence. Pull a sample on the call. If you cannot pull a sample, you do not have the data yet.</div><div class="step-why">"We assumed we had the data" is a top-3 project killer. Run this audit before any Go/No-Go — in the presence of the data owner.</div></div></div>
+<div class="step"><div class="step-num">5</div><div class="step-content"><div class="step-title">Determine AI approach and Build vs Buy</div><div class="step-desc">Classic ML (tabular, interpretability needed) vs CV (image/video) vs Gen AI (language, unstructured). Then: custom model vs fine-tuned vs prompt-only vs managed API vs no-AI rule-based. Document the decision as an ADR with rationale and alternatives considered.</div><div class="step-why">Choosing Gen AI for a problem a simple classifier solves wastes months and money. The simplest solution that meets the bar wins.</div></div></div>
+<div class="step"><div class="step-num">6</div><div class="step-content"><div class="step-title">Write the explicit Out-of-Scope list</div><div class="step-desc">List every adjacent use case, edge case, future phase, and discussed-but-not-included functionality. Read it aloud at the sign-off meeting. Get written acknowledgment from every stakeholder.</div><div class="step-why">Scope creep causes 60%+ of project delays. An explicit exclusion list with written acknowledgment is the only reliable defense.</div></div></div>
+<div class="step"><div class="step-num">7</div><div class="step-content"><div class="step-title">Build the risk register</div><div class="step-desc">Identify risks: data (availability, quality, drift), technical (novel architecture, SLA feasibility), ethical (bias, fairness, explainability), regulatory (GDPR, HIPAA, EU AI Act). Rate impact × likelihood. Assign owner and mitigation per high-risk item.</div><div class="step-why">Risks documented in Phase 1 can be mitigated. Risks discovered in Phase 7 abort launches.</div></div></div>
+<div class="step"><div class="step-num">8</div><div class="step-content"><div class="step-title">Formal Go/No-Go decision — written sign-off required</div><div class="step-desc">Present Use Case Brief to stakeholders. Hard No-Go criteria: data unavailable, no clear success metric, unresolvable compliance issue, no business champion, infeasible timeline. Document decision and conditions for re-evaluation.</div><div class="step-why">Skipping sign-off means goalposts will move. Written decisions create accountability — "we agreed" stops being arguable months later.</div></div></div>
+</div>
+</div>
+<!-- Phase 01 tab — Domain split: extra work for your domain --><div class="itpanel" id="p1-dom">
+<div class="note note-info"><div class="note-icon">ℹ️</div><div class="note-txt">All 8 universal steps apply. Domain-specific items below are additional questions and constraints to address per problem type. Add them as a "Domain-Specific Considerations" section in the Use Case Brief.</div></div>
+<div style="margin-top:16px"><div class="dsplit">
+<div class="dblock dblock-ml"><div class="dblock-head"><div class="dh-dot"></div>CLASSICAL ML</div><div class="dblock-body">
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Define the target variable exactly</div><div class="di-desc">Binary classification, multi-class, regression, multi-label, ordinal, ranking, or clustering? What column or derivation is predicted? Who owns the label definition long-term?</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Establish a non-ML baseline first</div><div class="di-desc">What is current rule-based or human performance? What does DummyClassifier score? ML must beat both. Without a baseline you cannot claim improvement.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Batch vs real-time scoring decision</div><div class="di-desc">Batch (overnight, scheduled) vs online (API, sub-100ms). This determines the entire serving architecture — decide now, not in Phase 7.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Explainability requirement</div><div class="di-desc">Does regulation or business require explanation per decision? (GDPR Art. 22, credit scoring). Constrains model choice to interpretable or explainable-by-design architectures.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Label quality and volume</div><div class="di-desc">Human, system, or derived labels? How noisy? How many labelled rows? Is active labelling budget available if more data is needed?</div></div></div>
+</div></div>
+
+
+</div></div>
+</div>
+<!-- Phase 01 tab — Mistakes: what usually goes wrong and the fix --><div class="itpanel" id="p1-mis">
+<div class="slabel">Most common Phase 01 mistakes</div>
+<div class="mistakes">
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">Skipping the non-ML baseline [ML]</div><div class="m-fix">Teams build complex models without knowing if a rule-based system already solves 80% of the problem. <strong>Fix: always document current performance before Phase 1 sign-off. Your model must beat the baseline to justify its existence.</strong></div></div></div>
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">Assuming data exists without confirming access</div><div class="m-fix">"The data is in the warehouse" — then legal blocks access for 3 months. <strong>Fix: sit with the data owner and pull a sample before Go/No-Go. If you cannot pull a sample, you do not have the data.</strong></div></div></div>
+
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">No explicit out-of-scope list</div><div class="m-fix">Every stakeholder adds "one small thing" until scope doubles. <strong>Fix: write the out-of-scope list, read it aloud at the sign-off meeting, get written acknowledgment from every stakeholder present.</strong></div></div></div>
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">Missing compliance reviewer until Phase 6</div><div class="m-fix">GDPR, HIPAA, EU AI Act blockers discovered late mean complete redesign. <strong>Fix: include legal/compliance at Go/No-Go. Discuss data handling, explainability, and decision accountability in that meeting.</strong></div></div></div>
+
+</div>
+</div>
+<!-- Phase 01 tab — Claude Code: prompts you can copy --><div class="itpanel" id="p1-pr">
+<div class="prompts">
+<div class="pblock pblock-u"><div class="pb-head"><div class="pb-dot"></div><div class="pb-label">UNIVERSAL — PARSE PRD/BRD → USE CASE BRIEF</div><div class="pb-purpose">Use: stakeholders give you a doc, extract structured requirements</div><button class="pb-copy" onclick="cp(this)">copy</button></div>
+<div class="pb-code"><span class="cm"># Paste PRD, BRD, or stakeholder email below</span>
+
+Read the documents and produce a complete Use Case Brief:
+
+PROBLEM STATEMENT — one paragraph, business language only
+DOMAIN — Classical ML / Computer Vision / Gen AI + sub-type
+THREE-TIER METRICS — Business KPI → Product metric → Technical metric
+DATA AUDIT — source, volume, access status, PII, freshness per dataset
+APPROACH — build vs buy + architecture recommendation + rationale
+RISK REGISTER — top 5 risks, impact x likelihood (H/M/L), owner, mitigation
+OUT OF SCOPE — explicit exclusions with justification
+GO/NO-GO CHECKLIST — 10 criteria each: Pass / Fail / Unknown + note
+
+Flag any critical domain-specific concerns (labelling budget, token cost, compliance).</div>
+</div>
+
+<div class="pblock pblock-ml"><div class="pb-head"><div class="pb-dot"></div><div class="pb-label">ML — BASELINE BENCHMARK ANALYSIS</div><div class="pb-purpose">Use: assess whether ML is justified and set the performance bar</div><button class="pb-copy" onclick="cp(this)">copy</button></div>
+<div class="pb-code"><span class="cm"># Provide: sample data (CSV/parquet), current rule logic, business context</span>
+
+Analyse this ML use case and produce a baseline benchmarking report:
+1. NAIVE BASELINES: DummyClassifier (most_frequent, stratified, uniform) on sample data
+2. CURRENT SYSTEM: score provided rule-based logic on same data
+3. MINIMUM VIABLE TARGET: minimum F1/AUC representing meaningful improvement
+4. DATA VIABILITY: sample size, class balance, feature richness assessment
+5. RECOMMENDATION: is ML justified? What approach is most promising?
+Output: docs/baseline_analysis.md + data/baseline_scores.json</div>
+</div>
+</div>
+</div>
+<!-- Phase 01 tab — Deliverables: must exist before the next phase --><div class="itpanel" id="p1-dl">
+<div class="slabel">Required before moving to Phase 02</div>
+<div class="del-grid">
+<div class="del del-u">📄 Use Case Brief (signed)</div><div class="del del-u">👥 Stakeholder Map</div><div class="del del-u">📊 3-Tier Success Metrics</div><div class="del del-u">🗃️ Data Availability Matrix</div><div class="del del-u">⚖️ Risk Register</div><div class="del del-u">🚫 Out-of-Scope List</div><div class="del del-u">✅ Go/No-Go Sign-off (written)</div>
+<div class="del del-ml">🟢 ML: Non-ML Baseline Scores</div><div class="del del-ml">🟢 ML: Target Label Definition</div>
+
+
+</div>
+</div>
+</div></div></div>
+<!-- PHASE 02 -->
+<div class="phase-row" id="ph1">
+<div class="pnode"><div class="picon">📐</div><div class="pnum">02</div></div>
+<div class="card">
+<div class="card-stripe" style="background:linear-gradient(90deg,var(--ml),var(--cv),var(--gen))"></div>
+<div class="card-header" onclick="tog(this)">
+<div class="ch-left">
+<div class="phase-eyebrow">Phase 02 · Design — Universal base + domain divergence</div>
+<div class="phase-name">Technical Requirements &amp; Architecture</div>
+<div class="phase-tagline">Translate the Use Case Brief into a buildable Technical Requirements Doc. Create CLAUDE.md first — it becomes project memory for every subsequent Claude Code session.</div>
+</div><div class="toggler">▾</div>
+</div>
+<div class="card-body">
+<div class="itabs">
+<div class="itab act" onclick="itab(this,'p2-ov')">📋 Steps</div>
+<div class="itab" onclick="itab(this,'p2-dom')">🔀 Domain Split</div>
+<div class="itab" onclick="itab(this,'p2-mis')">⚠️ Mistakes</div>
+<div class="itab" onclick="itab(this,'p2-pr')">🤖 Claude Code</div>
+<div class="itab" onclick="itab(this,'p2-dl')">✅ Deliverables</div>
+</div>
+<!-- Phase 02 tab — Steps: what everyone does in this phase --><div class="itpanel show" id="p2-ov">
+<div class="note note-info"><div class="note-icon">ℹ️</div><div class="note-txt">The TRD is the engineering contract. CLAUDE.md is the project memory for every session. Both are created here before any other code. Architectural decisions made casually in Phase 2 become expensive constraints in Phase 7.</div></div>
+<div class="slabel" style="margin-top:18px">Universal architecture steps</div>
+<div class="steps">
+<div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Create CLAUDE.md — the project memory file</div><div class="step-desc">This is the first file created in the repo. Contains: project purpose and domain type, all data file paths and formats, model names and pinned versions, key coding conventions (naming, imports, file structure), environment setup commands, run commands (test, eval, serve, lint). Claude Code reads this at the start of every session.</div><div class="step-why">Without CLAUDE.md, every session starts from scratch — 10–15 messages re-establishing context. With it, Claude has full project context instantly.</div></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Design the data pipeline architecture end-to-end</div><div class="step-desc">Map the entire flow: source system → ingestion layer → raw storage → processing/feature layer → model-ready format. For each stage: format, schema, SLA, volume, update cadence, validation checkpoints. Draw this as a diagram (ASCII or Mermaid in the TRD).</div><div class="step-why">A misunderstood pipeline causes training-serving skew — the silent killer of ML performance where training and serving compute different features from the same raw data.</div></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">Write data schema contracts</div><div class="step-desc">For every feature/column: name, type, nullable, valid range, expected distribution. For CV: image format, resolution range, colour space (RGB/BGR), normalisation stats. For Gen AI: document types, max chunk size, required metadata fields. These contracts are enforced by validation code in production.</div><div class="step-why">Schema drift in production causes silent failures. Contracts catch them at the ingestion boundary before they reach the model.</div></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">Design model serving architecture</div><div class="step-desc">Batch (scheduled job, SQL output) vs synchronous REST API (per-request, latency SLA) vs streaming (SSE, WebSocket for Gen AI). Define: latency SLAs (p50/p95/p99), throughput (req/sec at peak), availability (99.9%/99.99%). Document in TRD — this decision is locked here.</div><div class="step-why">Batch vs real-time is not a Phase 7 decision. It changes everything upstream: feature store design, model size, containerisation, scaling strategy, and infrastructure cost.</div></div></div>
+<div class="step"><div class="step-num">5</div><div class="step-content"><div class="step-title">Configure experiment tracking before any experiments run</div><div class="step-desc">MLflow (self-hosted, open-source) or Weights &amp; Biases (managed, powerful dashboards) for ML/CV. LangFuse for Gen AI (traces, prompt versions, cost per call, latency per step). Configure, run a dummy experiment, confirm logging works before Phase 4 starts.</div><div class="step-why">Retrofitting tracking after 20 experiments means those experiments are permanently lost. You will need to reproduce experiment #23 six weeks later.</div></div></div>
+<div class="step"><div class="step-num">6</div><div class="step-content"><div class="step-title">Scaffold the complete project structure</div><div class="step-desc">Generate: src/ with submodules (data, features, models, api, evals), tests/ mirroring src/, docs/decisions/ (for ADRs), notebooks/ (exploration only — never production code), scripts/, pyproject.toml, pre-commit hooks (ruff, mypy, black), GitHub Actions skeletons (ci.yml for tests, cd.yml for deployment).</div><div class="step-why">Good structure prevents the "spaghetti notebook goes to production" anti-pattern that causes ~40% of ML production incidents.</div></div></div>
+<div class="step"><div class="step-num">7</div><div class="step-content"><div class="step-title">Document Architecture Decision Records (ADRs)</div><div class="step-desc">For every non-obvious choice (model family, database, serving framework, cloud service, data format): write a 1-page ADR with context, decision, alternatives considered, consequences. Stored in docs/decisions/. Numbered sequentially: ADR-001-llm-selection.md, ADR-002-vector-store.md.</div><div class="step-why">"Why did we use Qdrant?" "Why LightGBM not XGBoost?" Without ADRs, this knowledge disappears with the engineer who made the decision.</div></div></div>
+</div>
+</div>
+<!-- Phase 02 tab — Domain split: extra work for your domain --><div class="itpanel" id="p2-dom">
+<div class="dsplit">
+<div class="dblock dblock-ml"><div class="dblock-head"><div class="dh-dot"></div>CLASSICAL ML — Stack Decisions</div><div class="dblock-body">
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Feature Store Strategy</div><div class="di-desc">Offline store (training batch reads): Parquet on S3, BigQuery, or Feast. Online store (real-time serving): Redis, DynamoDB, or Feast online. Feature freshness SLA must be compatible with serving latency budget.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Training Infrastructure</div><div class="di-desc">Small/medium (&lt;10M rows): CPU cluster or local. Large datasets: Spark + distributed (Dask-ML, Ray). AutoML for fast baselining: FLAML, H2O AutoML. Always run a manual baseline alongside AutoML.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Serving Pattern</div><div class="di-desc">Real-time: FastAPI + joblib load at startup. Batch: Spark/SQL scheduled job → output table. Embedded: model shipped with application binary. Cost varies 10–100× between these options.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Model Registry</div><div class="di-desc">MLflow Model Registry for champion/challenger versioning. Tag every run: dataset_version, feature_version, code_commit. Never retrain without versioning all inputs simultaneously.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Key Tools</div><div class="di-desc"><div class="tools-wrap"><span class="tool-ml tool">sklearn</span><span class="tool-ml tool">XGBoost</span><span class="tool-ml tool">LightGBM</span><span class="tool-ml tool">CatBoost</span><span class="tool-ml tool">Optuna</span><span class="tool-ml tool">SHAP</span><span class="tool-ml tool">Evidently</span><span class="tool-ml tool">MLflow</span><span class="tool-ml tool">Feast</span></div></div></div></div>
+</div></div>
+
+
+</div>
+</div>
+<!-- Phase 02 tab — Mistakes: what usually goes wrong and the fix --><div class="itpanel" id="p2-mis">
+<div class="mistakes">
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">No CLAUDE.md — repeated context re-entry every session</div><div class="m-fix">Every session Claude Code re-understands the project from scratch, wasting 10–15 messages. <strong>Fix: CLAUDE.md is the first file created in the repo. Includes paths, versions, conventions, and run commands.</strong></div></div></div>
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">Training vs serving skew [ML/CV]</div><div class="m-fix">Different preprocessing in training vs API causes silent model failures. High training metrics, poor production results. <strong>Fix: one sklearn Pipeline or transform config, two entry points. The same code must run in both training and serving.</strong></div></div></div>
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">No experiment tracking before experiments start</div><div class="m-fix">Retrofitting MLflow/W&amp;B after 20 experiments means those experiments are permanently lost. <strong>Fix: configure and test experiment tracking in Phase 2. Run a dummy experiment to confirm it works. First real experiment is tracked from Day 1 of Phase 4.</strong></div></div></div>
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">Batch vs real-time decided in Phase 7</div><div class="m-fix">Switching from batch to real-time in Phase 7 requires redesigning the feature store, API, and infrastructure. <strong>Fix: this is a Phase 2 architectural decision. It is in the TRD. It is approved before Phase 3 starts.</strong></div></div></div>
+
+</div>
+</div>
+<!-- Phase 02 tab — Claude Code: prompts you can copy --><div class="itpanel" id="p2-pr">
+<div class="prompts">
+<div class="pblock pblock-u"><div class="pb-head"><div class="pb-dot"></div><div class="pb-label">UNIVERSAL — TRD + PROJECT SCAFFOLD + CLAUDE.md</div><button class="pb-copy" onclick="cp(this)">copy</button></div>
+<div class="pb-code"><span class="cm"># Paste: Use Case Brief, domain type, tech constraints</span>
+
+Generate for domain [ML/CV/GenAI]:
+
+1. TRD — data pipeline (ASCII diagram), model/system architecture,
+   serving strategy (batch vs real-time), latency SLAs (p50/p95/p99),
+   infra requirements per env (dev/staging/prod), experiment tracking
+   setup instructions, cost model (training + inference at scale)
+
+2. PROJECT SCAFFOLD
+   src/{data/,features/,models/,api/,evals/}
+   tests/ mirroring src/, docs/decisions/, notebooks/, scripts/
+   pyproject.toml (all deps pinned), .pre-commit-config.yaml
+   Makefile: make test, make eval, make serve, make lint, make format
+   .github/workflows/{ci.yml,cd.yml} skeletons
+
+3. CLAUDE.md
+   - Project purpose + domain type (first line)
+   - All key paths: data/, models/, configs/
+   - Pinned model versions and names
+   - Coding conventions + preferred import patterns
+   - Run commands: test, eval, serve, lint (exact commands)
+   - Branch naming and commit format conventions
+
+4. ADRs for each non-obvious architectural choice
+5. .env.example with all required vars + descriptions + examples</div>
+</div>
+</div>
+</div>
+<!-- Phase 02 tab — Deliverables: must exist before the next phase --><div class="itpanel" id="p2-dl">
+<div class="del-grid">
+<div class="del del-u">📋 TRD (approved)</div><div class="del del-u">🏗️ Architecture Diagram</div><div class="del del-u">📁 Project Scaffold (repo initialised)</div><div class="del del-u">📄 CLAUDE.md (first file, committed)</div><div class="del del-u">📝 ADRs for key decisions</div><div class="del del-u">⚙️ Experiment Tracking (configured + tested)</div><div class="del del-u">💰 Cost Model</div>
+<div class="del del-ml">🟢 ML: Feature Store Design + Freshness SLAs</div>
+
+
+</div>
+</div>
+</div></div></div>
+<!-- PHASE 03 -->
+<div class="phase-row" id="ph2">
+<div class="pnode"><div class="picon">🗄️</div><div class="pnum">03</div></div>
+<div class="card">
+<div class="card-stripe" style="background:linear-gradient(90deg,var(--ml),var(--cv),var(--gen))"></div>
+<div class="card-header" onclick="tog(this)">
+<div class="ch-left">
+<div class="phase-eyebrow">Phase 03 · Data — domain divergence begins here</div>
+<div class="phase-name">Data Preparation, EDA &amp; Validation</div>
+<div class="phase-tagline">Build the foundation your model stands on. Bad data cannot be fixed by a better algorithm. Critical: build the eval harness in THIS phase — not Phase 6.</div>
+</div><div class="toggler">▾</div>
+</div>
+<div class="card-body">
+<div class="itabs">
+<div class="itab act" onclick="itab(this,'p3-ov')">📋 Steps</div>
+<div class="itab" onclick="itab(this,'p3-dom')">🔀 Domain Split</div>
+<div class="itab" onclick="itab(this,'p3-mis')">⚠️ Mistakes</div>
+<div class="itab" onclick="itab(this,'p3-pr')">🤖 Claude Code</div>
+<div class="itab" onclick="itab(this,'p3-dl')">✅ Deliverables</div>
+</div>
+<!-- Phase 03 tab — Steps: what everyone does in this phase --><div class="itpanel show" id="p3-ov">
+<div class="note note-warn"><div class="note-icon">⚠️</div><div class="note-txt"><strong>Critical rule:</strong> Build your evaluation harness and golden eval set in this phase — before any modelling. Teams that build eval in Phase 6 produce biased results because they've already seen the data. Evals built here are clean, independent, and trustworthy.</div></div>
+<div class="slabel" style="margin-top:18px">Universal data steps</div>
+<div class="steps">
+<div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Build and stress-test the ingestion pipeline on full data</div><div class="step-desc">End-to-end: source → raw storage → processed → model-ready. Test on a sample first, then on the full dataset. Measure: total load time, error rate, data completeness, row counts per source. Set up automated daily/weekly pipeline runs before Phase 4 begins.</div><div class="step-why">A pipeline that "works on my laptop" failing on full data is discovered in Phase 7. Run the full pipeline in Phase 3 — fail fast while changes are cheap.</div></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Define and implement the split strategy — then lock the test set</div><div class="step-desc">Separate train / validation / test sets. The test set is locked immediately after creation — never touched until final Phase 6 evaluation. Prevent leakage: time-series data must split on time (never random). Stratify on the target variable for classification tasks. Document: split ratios, date boundaries, stratification logic.</div><div class="step-why">Data leakage produces metrics that look great in development and collapse in production. The split strategy is the first line of defense against this.</div></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">Write the data validation suite</div><div class="step-desc">Using Pandera, Great Expectations, or custom assertions: validate schema, types, null rates, value ranges, referential integrity. Run validation automatically in the ingestion pipeline. Fail loudly with actionable error messages on violations. Log all violations to a data quality dashboard.</div><div class="step-why">Silent data quality issues are the hardest production bugs to diagnose. Explicit validation converts them into loud, actionable errors caught at the ingestion boundary.</div></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">Build the evaluation harness — the most critical step in this phase</div><div class="step-desc">Create src/evals/eval.py that scores every model/prompt against the locked test set. For ML/CV: load test set → run model → compute all metrics → generate HTML report. For Gen AI: load golden Q&amp;A pairs → run full pipeline → compute RAGAS + LLM-judge + BERTScore → output report. Run it now with a naive baseline — confirm it works before Phase 4 starts.</div><div class="step-why">Eval built before modelling is honest. Eval built after modelling may have been unconsciously shaped by what the model learned to do well.</div></div></div>
+<div class="step"><div class="step-num">5</div><div class="step-content"><div class="step-title">Write the data quality and lineage report</div><div class="step-desc">Document: every data source (system, owner, access method, SLA), quality issues found (nulls, outliers, duplicates, inconsistencies), cleaning decisions made (imputation choices, rows removed and why), assumptions made, open questions with owners. This is the permanent audit trail for the dataset version used in this project.</div><div class="step-why">6 months later: "where does this feature come from?" Without lineage documentation, nobody knows — including the engineer who built it.</div></div></div>
+</div>
+</div>
+<!-- Phase 03 tab — Domain split: extra work for your domain --><div class="itpanel" id="p3-dom">
+<div class="dsplit">
+<div class="dblock dblock-ml"><div class="dblock-head"><div class="dh-dot"></div>CLASSICAL ML — EDA &amp; Feature Work</div><div class="dblock-body">
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Full column profiling with ydata-profiling</div><div class="di-desc">Automated EDA report: distribution per column, missing rate heatmap sorted by null%, correlation matrix, duplicate rows, constant features. Flag: columns &gt;30% null, near-zero variance, high cardinality categoricals (&gt;1000 uniques).</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Target variable deep analysis</div><div class="di-desc">Class distribution histogram. Imbalance ratio — if majority:minority &gt;5:1, plan SMOTE, undersampling, or class_weight='balanced'. Regression: distribution shape, outlier counts, skewness test (log transform if highly skewed).</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Leakage scan — treat as critical</div><div class="di-desc">Spearman correlation of every feature vs target. Features with |corr| &gt;0.95: investigate for temporal leakage, post-event features, business IDs that encode the outcome. One leaked feature invalidates the entire model.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Temporal drift analysis</div><div class="di-desc">Plot feature distributions per quarter/month. Features that drift over time are the first to cause model decay in production. Flag them and plan monitoring cadence for each flagged feature.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Feature engineering baseline</div><div class="di-desc">Date decomposition (year/month/DOW/is_weekend/is_holiday), interaction terms for known business relationships, rolling aggregation windows (7d/30d/90d). All transformations go into the sklearn Pipeline — never standalone scripts.</div></div></div>
+</div></div>
+
+
+</div>
+</div>
+<!-- Phase 03 tab — Mistakes: what usually goes wrong and the fix --><div class="itpanel" id="p3-mis">
+<div class="mistakes">
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">Building eval set AFTER modelling [all domains]</div><div class="m-fix">You've unconsciously built toward the eval data. Results look better than reality will be. <strong>Fix: eval set is built and locked in Phase 3. It is never modified or expanded after this point.</strong></div></div></div>
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">Random split on time-series data [ML]</div><div class="m-fix">Future data leaks into the training set. Model appears to predict the future — it's actually memorising the past. <strong>Fix: always split on the time axis. Train before date X, validate X→Y, test Y→now. Visualise the split boundaries explicitly.</strong></div></div></div>
+
+
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">Not scanning for feature leakage [ML]</div><div class="m-fix">A post-event feature (e.g. claim_status before claim filed): 99% training accuracy → 60% production accuracy. Team celebrates in Phase 4, fails in production. <strong>Fix: systematic leakage scan is a required step in the EDA pipeline, not optional.</strong></div></div></div>
+</div>
+</div>
+<!-- Phase 03 tab — Claude Code: prompts you can copy --><div class="itpanel" id="p3-pr">
+<div class="prompts">
+<div class="pblock pblock-ml"><div class="pb-head"><div class="pb-dot"></div><div class="pb-label">ML — EDA + LEAKAGE SCAN + VALIDATION + SPLIT</div><button class="pb-copy" onclick="cp(this)">copy</button></div>
+<div class="pb-code"><span class="cm"># Share: data schema, sample CSV/parquet, target column, date column if any</span>
+
+1. EDA NOTEBOOK (notebooks/01_eda.ipynb)
+   - ydata-profiling report → profile.to_file("docs/eda_report.html")
+   - Missing value heatmap sorted by null%
+   - Target distribution + class balance + imbalance ratio
+   - Correlation heatmap (top 30 features by variance)
+   - Outlier detection: IQR + Z-score per numeric column
+   - Time-series: monthly distribution plots if date column present
+
+2. LEAKAGE SCANNER (src/data/leakage_scan.py)
+   - Spearman correlation vs target for all features
+   - Flag |corr| &gt; 0.9 with explanation and risk level (HIGH/MEDIUM)
+   - Point-in-time check: flag columns that could encode future events
+   - Output: data/leakage_scan_report.json
+
+3. VALIDATION SUITE (src/data/validation.py using Pandera)
+   - Schema: type, nullable, value range checks from EDA findings
+   - run_validation(df) → logs violations, raises on critical ones
+   - Integrate into ingestion pipeline automatically
+
+4. SPLIT SCRIPT (src/data/split.py)
+   - Auto-detect: temporal split if date column, else stratified
+   - Output: data/processed/{train,val,test}.parquet
+   - Log: class distribution per split, date ranges, row counts
+   - Save split metadata to data/split_metadata.json
+
+5. DATA QUALITY REPORT (docs/data_quality_report.md)
+   Issues found, cleaning decisions made, assumptions, open questions</div>
+</div>
+
+
+</div>
+</div>
+<!-- Phase 03 tab — Deliverables: must exist before the next phase --><div class="itpanel" id="p3-dl">
+<div class="del-grid">
+<div class="del del-u">🔄 Ingestion Pipeline (full-data tested)</div><div class="del del-u">✂️ Train/Val/Test Split (test set LOCKED)</div><div class="del del-u">🛡️ Data Validation Suite (running in pipeline)</div><div class="del del-u">📊 Data Quality &amp; Lineage Report</div><div class="del del-u">🧪 Eval Harness (built, baseline run confirmed)</div>
+<div class="del del-ml">🟢 ML: EDA Report HTML</div><div class="del del-ml">🟢 ML: Leakage Scan (results documented)</div><div class="del del-ml">🟢 ML: Feature Engineering Baseline in Pipeline</div>
+
+
+</div>
+</div>
+</div></div></div>
+<!-- PHASE 04 -->
+<div class="phase-row" id="ph3">
+<div class="pnode"><div class="picon">🔬</div><div class="pnum">04</div></div>
+<div class="card">
+<div class="card-stripe" style="background:linear-gradient(90deg,var(--ml),var(--cv),var(--gen))"></div>
+<div class="card-header" onclick="tog(this)">
+<div class="ch-left">
+<div class="phase-eyebrow">Phase 04 · Build — maximum domain divergence</div>
+<div class="phase-name">Build, Modelling &amp; Experimentation</div>
+<div class="phase-tagline">Log everything. Start with the dumbest baseline. Build complexity only when simpler approaches fail. Register the champion model before Phase 5.</div>
+</div><div class="toggler">▾</div>
+</div>
+<div class="card-body">
+<div class="itabs">
+<div class="itab act" onclick="itab(this,'p4-ov')">📋 Steps</div>
+<div class="itab" onclick="itab(this,'p4-dom')">🔀 Domain Split</div>
+<div class="itab" onclick="itab(this,'p4-mis')">⚠️ Mistakes</div>
+<div class="itab" onclick="itab(this,'p4-pr')">🤖 Claude Code</div>
+<div class="itab" onclick="itab(this,'p4-dl')">✅ Deliverables</div>
+</div>
+<!-- Phase 04 tab — Steps: what everyone does in this phase --><div class="itpanel show" id="p4-ov">
+<div class="note note-info"><div class="note-icon">ℹ️</div><div class="note-txt">Build in one branch per phase per experiment. Use the eval harness built in Phase 3 to score every experiment — not intuition. The champion model is the one with the best validated metric on the validation set. Never evaluate on the test set during this phase.</div></div>
+<div class="slabel" style="margin-top:18px">Universal build steps</div>
+<div class="steps">
+<div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Log every experiment from the first one</div><div class="step-desc">Every training run, prompt test, or architecture experiment gets logged: code commit hash, data version, hyperparameters, all metrics, training time, model size. No exceptions. Name experiments descriptively: "lgbm-v1-no-leakage-fix" not "experiment_47".</div><div class="step-why">The best model is often experiment #12. Without tracking you cannot reproduce it, compare it, or explain it to stakeholders.</div></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Start with the naive baseline — always</div><div class="step-desc">For ML: DummyClassifier first. For CV: pre-trained model with no fine-tuning (zero-shot). For Gen AI: simplest possible prompt with no examples. Score it against the eval harness. This is experiment #1. Every subsequent experiment must beat it or be discarded.</div><div class="step-why">Starting with complexity means you'll never know if the complexity was necessary. The baseline sets the floor every experiment must beat.</div></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">Optimise for business-aligned metrics only</div><div class="step-desc">Use the business metric from Phase 1 as the primary optimisation target. If accuracy alone doesn't capture business value (e.g. false negatives cost 10× more than false positives), build a custom loss or decision threshold. Never optimise for a metric stakeholders can't explain.</div><div class="step-why">Optimising the wrong metric is the most common way to build a technically impressive model that fails in production.</div></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">Register the champion model with all artifacts</div><div class="step-desc">When a model/prompt beats the current best on the validation set, register it immediately: model weights, preprocessing config, feature list, eval scores, experiment metadata, training data version. The champion is what moves to Phase 5 — not "the latest version".</div><div class="step-why">Without a registered champion, Phase 5 testing is done on an ambiguous target. "Which version did we test?" is a question that should never arise.</div></div></div>
+</div>
+</div>
+<!-- Phase 04 tab — Domain split: extra work for your domain --><div class="itpanel" id="p4-dom">
+<div class="dsplit">
+<div class="dblock dblock-ml"><div class="dblock-head"><div class="dh-dot"></div>CLASSICAL ML — Experiment Ladder</div><div class="dblock-body">
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Follow the complexity ladder</div><div class="di-desc">Step 1: DummyClassifier baseline. Step 2: LogisticRegression (simple, interpretable). Step 3: RandomForest (captures non-linearities). Step 4: XGBoost/LightGBM (gradient boosting, usually wins tabular). Step 5: LightGBM with Optuna HPO. Move to next step only when the current one plateaus.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Build all transforms as sklearn Pipelines</div><div class="di-desc">ColumnTransformer + Pipeline: imputation → encoding → scaling → model. All feature engineering in the pipeline — not in data preprocessing scripts. The pipeline is the artifact: pickle it, version it, serve it. Training and serving run the same object.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Cross-validation with StratifiedKFold</div><div class="di-desc">5-fold StratifiedKFold for validation. TimeSeriesSplit for temporal data. Evaluate on CV mean ± std — not on a single train/val split. Variance across folds tells you how stable the model is.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Hyperparameter optimisation with Optuna</div><div class="di-desc">Define the search space for your champion algorithm. Run 100–300 trials with Optuna. Use MedianPruner to terminate bad trials early. Log best params to MLflow. Only tune after the base model beats the baseline — don't tune a bad model.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Feature importance + SHAP analysis</div><div class="di-desc">After champion selection: compute SHAP values for all features. Review top 20 features with a domain expert. Flag features that "don't make sense" — they are often data leakage or spurious correlations. Remove and retrain.</div></div></div>
+</div></div>
+
+
+</div>
+</div>
+<!-- Phase 04 tab — Mistakes: what usually goes wrong and the fix --><div class="itpanel" id="p4-mis">
+<div class="mistakes">
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">Skipping the naive baseline [all domains]</div><div class="m-fix">Teams jump to XGBoost or fine-tuning without establishing a floor. <strong>Fix: experiment #1 is always the simplest possible approach. Every subsequent experiment must beat it. This creates discipline and prevents premature complexity.</strong></div></div></div>
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">Evaluating on the test set during experimentation [all domains]</div><div class="m-fix">Once the test set is "peeked" at, it can no longer serve as an honest final evaluation. <strong>Fix: the test set is touched exactly once — in Phase 6 final evaluation. All experimentation uses the validation set only.</strong></div></div></div>
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">Hyperparameter tuning before the model architecture is validated [ML]</div><div class="m-fix">Tuning a fundamentally wrong model is wasted compute. <strong>Fix: validate that the model architecture outperforms the baseline before running HPO. Tuning is the last step, not the first.</strong></div></div></div>
+
+
+</div>
+</div>
+<!-- Phase 04 tab — Claude Code: prompts you can copy --><div class="itpanel" id="p4-pr">
+<div class="prompts">
+<div class="pblock pblock-ml"><div class="pb-head"><div class="pb-dot"></div><div class="pb-label">ML — FULL EXPERIMENT RUNNER + MLFLOW LOGGING</div><button class="pb-copy" onclick="cp(this)">copy</button></div>
+<div class="pb-code"><span class="cm"># Share: data paths, target column, metric to optimise, class weights if needed</span>
+
+Build src/models/train.py — complete ML experiment runner:
+
+1. BASELINE EXPERIMENT
+   - DummyClassifier(strategy='most_frequent') logged as run_001_dummy_baseline
+   - LogisticRegression(max_iter=1000, class_weight='balanced') as run_002_logreg
+
+2. TREE MODEL LADDER
+   - RandomForestClassifier (n_estimators=100, class_weight='balanced')
+   - XGBClassifier (scale_pos_weight for imbalance, eval_metric='aucpr')
+   - LGBMClassifier (is_unbalance=True, metric='average_precision')
+   Each: StratifiedKFold(n_splits=5), log CV mean±std for all metrics
+
+3. MLFLOW LOGGING per experiment
+   - params: all hyperparameters + data_version + feature_count
+   - metrics: accuracy, balanced_accuracy, f1, roc_auc, pr_auc, log_loss
+   - artifacts: confusion_matrix.png, feature_importance.png, model.pkl
+   - tags: experiment_type, dataset_version, git_commit
+
+4. OPTUNA HPO for LightGBM champion
+   - Search space: num_leaves, learning_rate, min_child_samples, subsample
+   - n_trials=200, MedianPruner, CV objective
+   - Log best params + val score to MLflow
+
+5. SHAP ANALYSIS for champion model
+   - TreeExplainer for LightGBM/XGB, compute on val set
+   - Summary plot, beeswarm plot → save to docs/
+   - Flag features with unexpected importance for domain expert review</div>
+</div>
+
+
+</div>
+</div>
+<!-- Phase 04 tab — Deliverables: must exist before the next phase --><div class="itpanel" id="p4-dl">
+<div class="del-grid">
+<div class="del del-u">📊 Experiment Log (all experiments tracked)</div><div class="del del-u">🏆 Champion Model/Prompt Registered</div><div class="del del-u">📈 Validation Metrics (val set only, test set untouched)</div><div class="del del-u">📋 Experiment Summary Report</div>
+<div class="del del-ml">🟢 ML: Experiment Ladder Completed (DummyClassifier → LightGBM HPO)</div><div class="del del-ml">🟢 ML: SHAP Analysis + Domain Expert Review</div><div class="del del-ml">🟢 ML: sklearn Pipeline Artifact (pickled + versioned)</div>
+
+
+</div>
+</div>
+</div></div></div>
+<!-- PHASE 05 -->
+<div class="phase-row" id="ph4">
+<div class="pnode"><div class="picon">🧪</div><div class="pnum">05</div></div>
+<div class="card">
+<div class="card-stripe" style="background:linear-gradient(90deg,var(--ml),var(--cv),var(--gen))"></div>
+<div class="card-header" onclick="tog(this)">
+<div class="ch-left">
+<div class="phase-eyebrow">Phase 05 · QA — safety, reliability, edge cases</div>
+<div class="phase-name">Testing, Bias Audit &amp; Sign-off</div>
+<div class="phase-tagline">Validate that the champion model is safe, fair, robust, and production-ready. Every test written here prevents a production incident. No test coverage = no deployment.</div>
+</div><div class="toggler">▾</div>
+</div>
+<div class="card-body">
+<div class="itabs">
+<div class="itab act" onclick="itab(this,'p5-ov')">📋 Steps</div>
+<div class="itab" onclick="itab(this,'p5-dom')">🔀 Domain Split</div>
+<div class="itab" onclick="itab(this,'p5-mis')">⚠️ Mistakes</div>
+<div class="itab" onclick="itab(this,'p5-pr')">🤖 Claude Code</div>
+<div class="itab" onclick="itab(this,'p5-dl')">✅ Deliverables</div>
+</div>
+<!-- Phase 05 tab — Steps: what everyone does in this phase --><div class="itpanel show" id="p5-ov">
+<div class="note note-warn"><div class="note-icon">⚠️</div><div class="note-txt">Testing here is not about finding bugs in code — it's about validating that the system is safe to deploy. Edge cases, bias audits, security tests, and load tests must all pass before Phase 6 evaluation. A model that passes all metrics but fails safety testing does not get deployed.</div></div>
+<div class="slabel" style="margin-top:18px">Universal testing steps</div>
+<div class="steps">
+<div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Unit tests — ≥80% coverage on src/ modules</div><div class="step-desc">Using pytest: test every data transformation, every feature engineering function, every preprocessing step. Mock external dependencies. Test edge cases: empty inputs, single-row inputs, all-null columns, extreme values. Run with pytest-cov, enforce 80% coverage as a CI gate.</div><div class="step-why">Untested preprocessing code causes silent failures in production that look like model degradation but are actually data bugs.</div></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Integration test — full pipeline end-to-end</div><div class="step-desc">One integration test: raw input data → all preprocessing → model/pipeline → prediction output. Assert: output shape, output type, output value range, output latency. Use a fixed sample of 100 test records. This test runs in CI on every commit.</div><div class="step-why">Unit tests pass individually but the integrated pipeline fails — this is more common than most teams expect. Integration tests catch the gaps.</div></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">Edge case and boundary condition testing</div><div class="step-desc">Identify and test: missing or all-null inputs, single-class inputs, inputs outside training distribution, unicode and special character inputs (Gen AI), very small and very large inputs, concurrent requests. Document what the model does in each case — does it fail gracefully or silently?</div><div class="step-why">Edge cases that aren't tested become production incidents. "I didn't think anyone would send that input" is never a valid explanation after an incident.</div></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">Load test — validate SLAs under production traffic</div><div class="step-desc">Using Locust or k6: ramp from 10 to 200 concurrent users. Measure: p50/p95/p99 latency, error rate, memory usage, CPU usage. Validate against the SLAs defined in Phase 2 TRD. Load test must pass before sign-off — not after deployment.</div><div class="step-why">A model that meets latency SLAs under test load but fails at 100 concurrent requests is not production-ready, regardless of accuracy.</div></div></div>
+<div class="step"><div class="step-num">5</div><div class="step-content"><div class="step-title">Write the Model Card</div><div class="step-desc">Document: model purpose and intended use, training data description and date range, evaluation methodology and results, known limitations, bias audit results, fairness analysis, recommended use context, out-of-scope uses, contact for questions. Required for governance sign-off.</div><div class="step-why">The Model Card is the accountability document. If the model causes harm, the Model Card shows whether its limitations were disclosed.</div></div></div>
+<div class="step"><div class="step-num">6</div><div class="step-content"><div class="step-title">Formal testing sign-off</div><div class="step-desc">All test suites must pass. Technical lead, business owner, and compliance review the test results. Documented sign-off required. Open critical issues block Phase 6. Document: what was tested, what passed, what failed (with mitigation), what was waived (with justification).</div><div class="step-why">Undocumented waivers become undisclosed risks. Every waiver must be documented, justified, and approved by name.</div></div></div>
+</div>
+</div>
+<!-- Phase 05 tab — Domain split: extra work for your domain --><div class="itpanel" id="p5-dom">
+<div class="dsplit">
+<div class="dblock dblock-ml"><div class="dblock-head"><div class="dh-dot"></div>CLASSICAL ML — Fairness &amp; Safety Tests</div><div class="dblock-body">
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Fairlearn bias audit</div><div class="di-desc">Compute performance per protected group (age, gender, race, geography). Compare: accuracy, false positive rate, false negative rate across groups. Use Fairlearn MetricFrame. Target: group performance delta &lt;5%. Disparate impact ratio within 0.8–1.2 range.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">SHAP explainability review</div><div class="di-desc">Present top-20 SHAP features to a domain expert who did not build the model. Ask: "Does this make sense?" Any feature ranked highly that doesn't make business sense → investigate for leakage or spurious correlation.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Stress test — distribution shift</div><div class="di-desc">Test model on: data from only the last 30 days (temporal shift), data from a new geographic region not in training, data with 20% of features missing. Document performance degradation per scenario — this informs monitoring thresholds in Phase 8.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Unseen category handling</div><div class="di-desc">Test with unseen categorical values (new product codes, new customer types). Model must handle these gracefully — not crash, not silently produce wrong predictions. Unknown categories → use most-frequent imputation or explicit "unknown" bin.</div></div></div>
+</div></div>
+
+
+</div>
+</div>
+<!-- Phase 05 tab — Mistakes: what usually goes wrong and the fix --><div class="itpanel" id="p5-mis">
+<div class="mistakes">
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">Skipping load testing before production [all domains]</div><div class="m-fix">The model works perfectly at 1 request/sec. At 50 concurrent requests it times out. Discovered on launch day. <strong>Fix: load test is a Phase 5 requirement, not a Phase 7 nice-to-have. Validate the SLA from the TRD under realistic load.</strong></div></div></div>
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">No bias audit before deployment [ML]</div><div class="m-fix">Model performs well on average but systematically disadvantages a protected group. Legal and reputational risk. <strong>Fix: Fairlearn bias audit is a required deliverable. If disparate impact exceeds threshold, fix before Phase 6 — not after launch.</strong></div></div></div>
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">Only testing with clean, typical inputs</div><div class="m-fix">Edge cases — empty inputs, special characters, extreme values — cause production crashes that look like random failures. <strong>Fix: explicitly enumerate edge cases in Phase 5. For each: test, document the behaviour, and decide acceptable vs unacceptable.</strong></div></div></div>
+
+</div>
+</div>
+<!-- Phase 05 tab — Claude Code: prompts you can copy --><div class="itpanel" id="p5-pr">
+<div class="prompts">
+<div class="pblock pblock-u"><div class="pb-head"><div class="pb-dot"></div><div class="pb-label">UNIVERSAL — COMPLETE TEST SUITE WITH DOMAIN EXTRAS</div><button class="pb-copy" onclick="cp(this)">copy</button></div>
+<div class="pb-code"><span class="cm"># Share: domain type (ML/CV/GenAI), champion model/prompt, API endpoint</span>
+
+Generate complete test suite for [domain]:
+
+1. UNIT TESTS (tests/unit/) — pytest, ≥80% coverage
+   - Data validation functions: schema, types, null handling
+   - Feature engineering: each transform with edge cases
+   - Model loading and prediction shape/type/range
+   - Edge cases: empty DF, single row, all-null column, extreme values
+
+2. INTEGRATION TEST (tests/test_integration.py)
+   - Raw input → preprocessing → prediction → output validation
+   - Assert: output shape, dtype, value range, latency &lt; TRD SLA
+   - Fixed 100-record fixture, reproducible with seed
+
+3. LOAD TEST (tests/load_test.py using Locust)
+   - Ramp: 10 → 50 → 100 → 200 concurrent users over 5 minutes
+   - Assertions: p95 latency &lt; TRD target, error rate &lt; 0.1%
+   - Output: load_test_report.html
+
+4. DOMAIN-SPECIFIC
+   ML: Fairlearn bias audit per protected group (accuracy, FPR, FNR delta)
+   ML: SHAP explainability smoke test (top-10 features make sense check)
+   CV: per-class F1 on val set, flag any class &lt; 0.6
+   CV: inference latency on target hardware (p50/p95/p99)
+   GenAI: 50 prompt injection tests (Garak + custom)
+   GenAI: Presidio PII scan on 1000 sample outputs (target: 0 PII)
+   GenAI: Pydantic schema validation on 200 structured output samples
+
+5. MODEL CARD (docs/model_card.md)
+   Purpose, training data, evaluation results, limitations, bias audit,
+   fairness analysis, intended use, out-of-scope uses, contact</div>
+</div>
+</div>
+</div>
+<!-- Phase 05 tab — Deliverables: must exist before the next phase --><div class="itpanel" id="p5-dl">
+<div class="del-grid">
+<div class="del del-u">✅ Unit Tests (≥80% coverage, CI passing)</div><div class="del del-u">🔗 Integration Test (end-to-end, in CI)</div><div class="del del-u">⚡ Load Test Report (SLAs validated)</div><div class="del del-u">📄 Model Card (complete)</div><div class="del del-u">🖊️ Testing Sign-off (documented)</div>
+<div class="del del-ml">🟢 ML: Fairlearn Bias Audit Report</div><div class="del del-ml">🟢 ML: SHAP Explainability Review (expert sign-off)</div><div class="del del-ml">🟢 ML: Distribution Shift Stress Test Results</div>
+
+
+</div>
+</div>
+</div></div></div>
+<!-- PHASE 06 -->
+<div class="phase-row" id="ph5">
+<div class="pnode"><div class="picon">📊</div><div class="pnum">06</div></div>
+<div class="card">
+<div class="card-stripe" style="background:linear-gradient(90deg,var(--ml),var(--cv),var(--gen))"></div>
+<div class="card-header" onclick="tog(this)">
+<div class="ch-left">
+<div class="phase-eyebrow">Phase 06 · Evaluation ★ — the gate before production</div>
+<div class="phase-name">Final Evaluation &amp; Production Gate</div>
+<div class="phase-tagline">Evaluate the champion on the locked test set exactly once. Every metric below documents whether the system meets the bar defined in Phase 1. Failing here means back to Phase 4 — not a deployment waiver.</div>
+</div><div class="toggler">▾</div>
+</div>
+<div class="card-body">
+<div class="itabs">
+<div class="itab act" onclick="itab(this,'p6-ov')">📋 Steps</div>
+<div class="itab" onclick="itab(this,'p6-metrics')">📐 Metric Tables</div>
+<div class="itab" onclick="itab(this,'p6-gate')">🚦 Production Gate</div>
+<div class="itab" onclick="itab(this,'p6-pr')">🤖 Claude Code</div>
+<div class="itab" onclick="itab(this,'p6-dl')">✅ Deliverables</div>
+</div>
+<!-- Phase 06 tab — Steps: what everyone does in this phase --><div class="itpanel show" id="p6-ov">
+<div class="note note-warn"><div class="note-icon">🔒</div><div class="note-txt"><strong>One-time rule:</strong> The test set is evaluated exactly once in this phase. If results don't meet the bar, return to Phase 4 — you do not get to adjust the test set, cherry-pick a better model, or lower the threshold retroactively. Any of those actions invalidate the evaluation.</div></div>
+<div class="slabel" style="margin-top:18px">Evaluation process steps</div>
+<div class="steps">
+<div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Run the evaluation harness on the locked test set</div><div class="step-desc">Use src/evals/eval.py built in Phase 3. Load the registered champion from Phase 4. Run against test set. Compute all metrics — automated and human. Do not modify the eval code for this run. Log everything: code commit, data version, model version, timestamp, all metric values.</div><div class="step-why">Reproducibility matters. If you need to re-run this evaluation 6 months later, you must get the same numbers from the same inputs.</div></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Compare against Phase 1 thresholds</div><div class="step-desc">For each metric: actual score vs threshold from Phase 1 Use Case Brief. Create a table: metric, threshold, actual, status (Pass/Fail). Every threshold must Pass. One Fail = return to Phase 4 with a diagnosis of why it failed.</div><div class="step-why">Thresholds were defined before data was seen. They represent real business requirements. They cannot be negotiated retroactively based on what the model achieved.</div></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">Conduct human evaluation sessions</div><div class="step-desc">Domain experts review a random sample of model outputs: 50–200 records for ML/CV, 100–300 outputs for Gen AI. Use Label Studio or Argilla for structured review. Score: correctness, quality, business appropriateness. Compute inter-annotator agreement among reviewers.</div><div class="step-why">Automated metrics can pass while human reviewers find the outputs unusable. Both must pass for production sign-off.</div></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">Business impact validation</div><div class="step-desc">Run the model on a retrospective dataset (real historical data with known outcomes). Simulate the business impact: how many additional cases would have been caught? What is the false positive cost? What is the net ROI? Present to the business owner for validation.</div><div class="step-why">Proving business impact with real historical data is far more compelling than abstract metrics. It also reveals whether the Phase 1 KPIs were realistic.</div></div></div>
+<div class="step"><div class="step-num">5</div><div class="step-content"><div class="step-title">Final go/no-go for production</div><div class="step-desc">All automated metrics: Pass. Human evaluation scores: Pass. Business impact validated. Model Card reviewed. Testing sign-off from Phase 5 confirmed. Stakeholder sign-off collected. Deploy to staging first — not directly to production. Document the decision with names and date.</div><div class="step-why">The final go/no-go with named approvers creates accountability. If a production incident occurs, the accountability trail exists.</div></div></div>
+</div>
+</div>
+<!-- Phase 06 tab — Metric tables: what is measured and the target --><div class="itpanel" id="p6-metrics">
+<div class="eval-tabs">
+<div class="et eml" id="etab-ml" onclick="showEval('ml',this)">🟢 Classical ML</div>
+
+
+</div>
+<!-- ML METRICS -->
+<div class="epanel show" id="eval-ml">
+<div class="eval2">
+<div>
+<div class="ecol-head ech-auto">🤖 Automated Metrics</div>
+<div class="ecol-body ecb-ml">
+<div class="erow"><div class="er-name">Accuracy / Balanced Accuracy</div><div class="er-desc">Overall fraction correct. Use Balanced Accuracy for imbalanced datasets — weights each class equally.</div><div class="er-thresh">Target: set from Phase 1 baseline. Balanced Accuracy &gt;0.75 for imbalanced tasks.</div></div>
+<div class="erow"><div class="er-name">Precision / Recall / F1</div><div class="er-desc">Precision: of all positive predictions, how many are right. Recall: of all actual positives, how many found. F1: harmonic mean. Choose threshold from business cost model (FP vs FN cost ratio).</div><div class="er-thresh">Target: F1 ≥ threshold agreed in Phase 1. For high-FN-cost tasks: Recall prioritised.</div></div>
+<div class="erow"><div class="er-name">ROC-AUC / PR-AUC</div><div class="er-desc">ROC-AUC: discrimination ability across all thresholds. PR-AUC: better for imbalanced datasets — measures precision-recall trade-off.</div><div class="er-thresh">ROC-AUC ≥0.80 (general). PR-AUC ≥0.75 for imbalanced (&lt;10% positive rate).</div></div>
+<div class="erow"><div class="er-name">RMSE / MAE / MAPE (regression)</div><div class="er-desc">RMSE: penalises large errors more. MAE: robust to outliers. MAPE: interpretable as % error (avoid when true values near zero).</div><div class="er-thresh">Target: set from Phase 1 business impact analysis. Must beat rule-based baseline.</div></div>
+<div class="erow"><div class="er-name">Calibration (ECE)</div><div class="er-desc">Expected Calibration Error: when model predicts 70% probability, does it actually be right 70% of the time? Critical for high-stakes decisions.</div><div class="er-thresh">ECE &lt;0.05 for production confidence scores. Measure with reliability diagram.</div></div>
+<div class="erow"><div class="er-name">Fairness — Fairlearn group delta</div><div class="er-desc">Compare accuracy, FPR, FNR across protected groups (age, gender, geography). Disparate impact ratio: minority performance ÷ majority performance.</div><div class="er-thresh">Group delta &lt;5%. Disparate impact ratio 0.8–1.2. Critical for regulated industries.</div></div>
+<div class="erow"><div class="er-name">Inference Latency (p50/p95/p99)</div><div class="er-desc">End-to-end prediction latency including feature computation and model call. Measured on production-equivalent hardware under realistic load.</div><div class="er-thresh">Must meet SLAs from Phase 2 TRD. p99 is the binding constraint for API SLAs.</div></div>
+</div>
+</div>
+<div>
+<div class="ecol-head ech-human">👤 Human Review Metrics</div>
+<div class="ecol-body ecb-gen">
+<div class="erow"><div class="er-name">Business Impact Validation</div><div class="er-desc">Retrospective simulation on historical data. Business owner confirms the model achieves the Phase 1 KPI in a realistic scenario. Quantify: additional cases caught, FP operational cost, net ROI.</div><div class="er-thresh">Expert agreement ≥90%. Business owner sign-off required.</div></div>
+<div class="erow"><div class="er-name">SHAP Explanation Plausibility</div><div class="er-desc">Domain experts rate the plausibility of SHAP explanations. "Does the most important feature making sense for this prediction?" Scored 1–5.</div><div class="er-thresh">Average plausibility ≥4/5. Any systematic "doesn't make sense" finding → investigate leakage.</div></div>
+<div class="erow"><div class="er-name">Failure Case Review</div><div class="er-desc">Review all failure categories (false positives, false negatives) with domain experts. Classify failure root causes: data quality, distribution shift, label error, model limitation.</div><div class="er-thresh">All failure categories documented. No undocumented failure mode.</div></div>
+<div class="erow"><div class="er-name">Bias Audit Sign-off</div><div class="er-desc">Fairlearn report reviewed by a subject matter expert and a compliance representative. Sign-off that disparate impact is acceptable or mitigation plan is in place.</div><div class="er-thresh">Named sign-off from compliance/legal required if system makes decisions affecting individuals.</div></div>
+</div>
+</div>
+</div>
+</div>
+<!-- CV METRICS -->
+
+<!-- GEN AI METRICS -->
+
+</div>
+<!-- Phase 06 tab — Production gate: checklist before go-live --><div class="itpanel" id="p6-gate">
+<div class="note note-warn" style="margin-bottom:18px"><div class="note-icon">🚦</div><div class="note-txt"><strong>Production gate checklist:</strong> All items below must be checked before deployment to production. Any unchecked item requires written justification and named approval from the business owner and technical lead.</div></div>
+<div class="slabel">Universal gate — all domains</div>
+<div class="checklist" style="margin-bottom:16px">
+<div class="cli cli-u"><div class="cli-box"></div><div class="cli-txt">All automated metrics meet or exceed Phase 1 thresholds on the locked test set</div></div>
+<div class="cli cli-u"><div class="cli-box"></div><div class="cli-txt">Human evaluation completed with ≥100 samples reviewed by domain experts</div></div>
+<div class="cli cli-u"><div class="cli-box"></div><div class="cli-txt">Business impact validated on retrospective historical data</div></div>
+<div class="cli cli-u"><div class="cli-box"></div><div class="cli-txt">Phase 5 test suite passing (unit, integration, load, safety)</div></div>
+<div class="cli cli-u"><div class="cli-box"></div><div class="cli-txt">Model Card written and reviewed by business owner and compliance</div></div>
+<div class="cli cli-u"><div class="cli-box"></div><div class="cli-txt">Staging deployment tested — not deploying directly to production</div></div>
+</div>
+<div class="slabel">ML-specific gate</div>
+<div class="checklist" style="margin-bottom:16px">
+<div class="cli cli-ml"><div class="cli-box"></div><div class="cli-txt">Fairlearn bias audit: group delta &lt;5%, disparate impact 0.8–1.2 for all protected groups</div></div>
+<div class="cli cli-ml"><div class="cli-box"></div><div class="cli-txt">Calibration check: ECE &lt;0.05 if model outputs probability scores</div></div>
+</div>
+
+
+
+
+</div>
+<!-- Phase 06 tab — Claude Code: prompts you can copy --><div class="itpanel" id="p6-pr">
+<div class="prompts">
+<div class="pblock pblock-ml"><div class="pb-head"><div class="pb-dot"></div><div class="pb-label">ML — COMPREHENSIVE EVAL HARNESS + FAIRNESS REPORT</div><button class="pb-copy" onclick="cp(this)">copy</button></div>
+<div class="pb-code"><span class="cm"># Share: champion model path, test set path, target metric thresholds, protected group columns</span>
+
+Build src/evals/final_eval.py — complete ML evaluation:
+
+1. LOAD champion model artifact from MLflow registry
+   LOAD test set (data/processed/test.parquet) — locked, never modified
+
+2. COMPUTE ALL METRICS
+   - Classification: accuracy, balanced_accuracy, f1 (macro/weighted),
+     roc_auc, pr_auc, log_loss, confusion_matrix
+   - Calibration: calibration_curve, ECE (Expected Calibration Error)
+   - Per-threshold analysis: precision/recall at 0.1 increments
+
+3. FAIRLEARN BIAS AUDIT
+   - MetricFrame for: accuracy, false_positive_rate, false_negative_rate
+   - Protected groups from config: ['age_bucket', 'region', 'gender']
+   - Compute: group_min, group_max, group_delta, disparate_impact_ratio
+   - Flag any group_delta &gt; 0.05
+
+4. GENERATE EVALUATION REPORT (docs/evaluation_report.html)
+   - Metrics table: metric | threshold | actual | status (Pass/Fail/Warn)
+   - Confusion matrix heatmap
+   - ROC and PR curves
+   - Calibration diagram (reliability plot)
+   - Fairlearn group metrics bar chart
+   - Business impact simulation results
+
+5. GATE CHECK OUTPUT
+   - True/False for each gate criterion
+   - Overall: PASS or FAIL with failing criteria listed</div>
+</div>
+
+</div>
+</div>
+<!-- Phase 06 tab — Deliverables: must exist before the next phase --><div class="itpanel" id="p6-dl">
+<div class="del-grid">
+<div class="del del-u">📊 Evaluation Report HTML (all metrics)</div><div class="del del-u">📋 Gate Checklist (all items checked)</div><div class="del del-u">👤 Human Evaluation Results</div><div class="del del-u">💼 Business Impact Validation</div><div class="del del-u">✅ Production Go/No-Go (named sign-off)</div>
+<div class="del del-ml">🟢 ML: Fairlearn Bias Report</div><div class="del del-ml">🟢 ML: Calibration Report (ECE)</div>
+
+
+</div>
+</div>
+</div></div></div>
+<!-- PHASE 07 -->
+<div class="phase-row" id="ph6">
+<div class="pnode"><div class="picon">🚀</div><div class="pnum">07</div></div>
+<div class="card">
+<div class="card-stripe" style="background:linear-gradient(90deg,var(--ml),var(--cv),var(--gen))"></div>
+<div class="card-header" onclick="tog(this)">
+<div class="ch-left">
+<div class="phase-eyebrow">Phase 07 · Production — careful, incremental rollout</div>
+<div class="phase-name">Deployment &amp; Rollout</div>
+<div class="phase-tagline">Package, containerise, CI/CD pipeline, canary rollout 5%→25%→100%. Every deployment has a documented rollback procedure — before traffic starts, not after something breaks.</div>
+</div><div class="toggler">▾</div>
+</div>
+<div class="card-body">
+<div class="itabs">
+<div class="itab act" onclick="itab(this,'p7-ov')">📋 Steps</div>
+<div class="itab" onclick="itab(this,'p7-dom')">🔀 Domain Split</div>
+<div class="itab" onclick="itab(this,'p7-mis')">⚠️ Mistakes</div>
+<div class="itab" onclick="itab(this,'p7-pr')">🤖 Claude Code</div>
+<div class="itab" onclick="itab(this,'p7-dl')">✅ Deliverables</div>
+</div>
+<!-- Phase 07 tab — Steps: what everyone does in this phase --><div class="itpanel show" id="p7-ov">
+<div class="note note-tip"><div class="note-icon">💡</div><div class="note-txt">The eval gate in CI is non-negotiable. Any commit that degrades model performance below threshold must not merge. This is automated — not a manual check. Human approval is only for the final canary promotion to 100%.</div></div>
+<div class="slabel" style="margin-top:18px">Universal deployment steps</div>
+<div class="steps">
+<div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Build the FastAPI service with /predict /health /metrics endpoints</div><div class="step-desc">/predict: accept input, validate with Pydantic, run inference, return structured output. /health: liveness + readiness probes (check model loaded, DB connected). /metrics: Prometheus-compatible metrics (latency histograms, request counts, error rates). Structured JSON logging with correlation IDs for every request.</div><div class="step-why">Structured logging with correlation IDs makes debugging production incidents possible. /health and /metrics endpoints are required by Kubernetes and load balancers.</div></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Multi-stage Dockerfile — minimal, secure, reproducible</div><div class="step-desc">Stage 1: builder (installs dependencies). Stage 2: production (copies only what's needed, non-root user). Pin base image digest (not just tag). Run as non-root user. Set resource limits. Security scan with Trivy or Snyk before pushing.</div><div class="step-why">A container that runs as root is a security risk. Unpinned base images cause silent base image updates that change production behaviour.</div></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">CI pipeline: lint → typecheck → unit tests → integration test → eval gate → build → push</div><div class="step-desc">GitHub Actions or equivalent. Every PR triggers: ruff lint, mypy type check, pytest unit tests (must pass), integration test (must pass), eval harness run (must meet metric thresholds from Phase 1), Docker build + push to registry, security scan. All steps must pass — no merging on failures.</div><div class="step-why">The eval gate in CI ensures that no code regression degrades model performance without detection. It is the automated quality control for the entire system.</div></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">Deploy to staging — test before any production traffic</div><div class="step-desc">Deploy to a production-equivalent staging environment. Run smoke tests, integration tests, and a small-scale load test. Get explicit stakeholder sign-off on staging before any production traffic. Staging must be as close to production as possible — same hardware tier, same data sources, same monitoring.</div><div class="step-why">Differences between staging and production are always where the surprises live. The closer staging is to production, the fewer surprises.</div></div></div>
+<div class="step"><div class="step-num">5</div><div class="step-content"><div class="step-title">Canary rollout: 5% → 25% → 100%</div><div class="step-desc">Route 5% of traffic to the new model, 95% to the old. Monitor for 24 hours: error rate, latency, business metrics. If healthy: promote to 25%, hold 24 hours. If healthy: promote to 100%. Auto-rollback trigger: if error rate &gt;1% or p99 latency 2× baseline at any stage.</div><div class="step-why">A bug that affects 5% of traffic for 24 hours is recoverable. A bug that affects 100% of traffic after a big-bang deployment causes a major incident.</div></div></div>
+<div class="step"><div class="step-num">6</div><div class="step-content"><div class="step-title">Document and test the rollback procedure before traffic starts</div><div class="step-desc">Write the exact rollback steps: how to route 100% traffic back to the previous model version, how long it takes, who executes it, what the trigger criteria are. Execute a dry-run rollback in staging before promoting to production. Never deploy without a tested rollback plan.</div><div class="step-why">"We don't have a rollback plan" is not a valid answer when an incident occurs at 2am. The rollback plan must exist before the canary starts.</div></div></div>
+</div>
+</div>
+<!-- Phase 07 tab — Domain split: extra work for your domain --><div class="itpanel" id="p7-dom">
+<div class="dsplit">
+<div class="dblock dblock-ml"><div class="dblock-head"><div class="dh-dot"></div>CLASSICAL ML — Deployment Pattern</div><div class="dblock-body">
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Model artifact serving</div><div class="di-desc">Load joblib/pickle sklearn Pipeline at API startup. Cache the loaded model in memory — do not reload per request. Validate artifact hash at startup to detect corruption. Include sklearn Pipeline version in Pydantic response schema.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Batch pipeline deployment</div><div class="di-desc">If batch: deploy as a scheduled Airflow/Prefect job. Output predictions to a database table or object store. Include run metadata: model_version, data_version, record_count, run_duration, error_count.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Feature parity enforcement</div><div class="di-desc">The exact same sklearn Pipeline that ran in training must run in serving. Deploy the pickled Pipeline object — not the extracted model weights. This guarantees preprocessing is identical in both contexts.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Auto-rollback on metric degradation</div><div class="di-desc">Monitor: prediction distribution shift (PSI &gt;0.2), F1 drop on incoming labelled data, error rate spike. Configure automated rollback trigger if any metric degrades by &gt;15% within 48 hours of deployment.</div></div></div>
+</div></div>
+
+
+</div>
+</div>
+<!-- Phase 07 tab — Mistakes: what usually goes wrong and the fix --><div class="itpanel" id="p7-mis">
+<div class="mistakes">
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">No eval gate in CI</div><div class="m-fix">Code changes can silently break the model. Unit tests pass but performance degrades. <strong>Fix: eval harness runs in CI on every PR. If metrics fall below Phase 1 thresholds, the build fails. No exceptions.</strong></div></div></div>
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">Big-bang deployment to 100% traffic</div><div class="m-fix">A bug at 100% affects all users simultaneously. Recovery time is maximum. <strong>Fix: always canary. 5% for 24h → 25% for 24h → 100%. Auto-rollback if error rate or latency spikes beyond threshold at any stage.</strong></div></div></div>
+
+<div class="mistake"><div class="m-icon">🚫</div><div><div class="m-problem">No rollback plan before deployment</div><div class="m-fix">"We'll figure out rollback if something goes wrong" — at 2am during an incident, you will not figure it out quickly. <strong>Fix: rollback procedure is written, tested in staging, and linked from the deployment runbook before the canary starts.</strong></div></div></div>
+</div>
+</div>
+<!-- Phase 07 tab — Claude Code: prompts you can copy --><div class="itpanel" id="p7-pr">
+<div class="prompts">
+<div class="pblock pblock-u"><div class="pb-head"><div class="pb-dot"></div><div class="pb-label">UNIVERSAL — FASTAPI SERVICE + CI/CD PIPELINE WITH EVAL GATE</div><button class="pb-copy" onclick="cp(this)">copy</button></div>
+<div class="pb-code"><span class="cm"># Share: domain type, model artifact path, TRD latency SLAs, metric thresholds</span>
+
+Generate production deployment package:
+
+1. FASTAPI SERVICE (src/api/main.py)
+   - POST /predict: Pydantic input schema, validate → run inference → return
+   - GET /health: {"status": "healthy", "model_version": "...", "model_loaded": true}
+   - GET /metrics: Prometheus metrics endpoint
+   - Structured logging: correlation_id, input_hash, latency_ms, model_version
+   - Error handlers: validation errors (422), inference errors (500) with context
+
+2. DOCKERFILE (multi-stage)
+   - Stage 1 (builder): install deps from pyproject.toml
+   - Stage 2 (production): copy app only, non-root user (uid 1000)
+   - HEALTHCHECK CMD curl /health
+   - Labels: git_commit, build_date, model_version
+
+3. CI PIPELINE (.github/workflows/ci.yml)
+   jobs:
+     quality:
+       - ruff check src/ tests/
+       - mypy src/ --strict
+       - pytest tests/unit/ --cov=src --cov-fail-under=80
+       - pytest tests/test_integration.py
+     eval_gate:
+       - python src/evals/eval.py --set test
+       - assert all metrics &gt;= thresholds (fail build if not)
+     build:
+       - docker build + trivy security scan
+       - docker push to registry (on main only)
+
+4. CD PIPELINE (.github/workflows/cd.yml)
+   - Deploy to staging → run smoke tests → await approval
+   - Canary 5%: deploy + monitor 24h auto-rollback trigger
+   - Canary 25%: promote + monitor + manual approval to 100%
+
+5. KUBERNETES MANIFESTS (infra/k8s/)
+   - Deployment, Service, HPA, PodDisruptionBudget
+   - Resource requests/limits from TRD
+   - Liveness and readiness probes configured</div>
+</div>
+</div>
+</div>
+<!-- Phase 07 tab — Deliverables: must exist before the next phase --><div class="itpanel" id="p7-dl">
+<div class="del-grid">
+<div class="del del-u">🌐 FastAPI Service (all endpoints tested)</div><div class="del del-u">🐳 Dockerfile (multi-stage, non-root, scanned)</div><div class="del del-u">⚙️ CI Pipeline (eval gate included)</div><div class="del del-u">🔄 CD Pipeline (canary rollout configured)</div><div class="del del-u">📋 Rollback Procedure (tested in staging)</div><div class="del del-u">🚀 Staging Deployment (validated)</div>
+<div class="del del-ml">🟢 ML: sklearn Pipeline artifact in production</div>
+
+
+</div>
+</div>
+</div></div></div>
+<!-- PHASE 08 -->
+<div class="phase-row" id="ph7">
+<div class="pnode"><div class="picon">📡</div><div class="pnum">08</div></div>
+<div class="card">
+<div class="card-stripe" style="background:linear-gradient(90deg,var(--ml),var(--cv),var(--gen))"></div>
+<div class="card-header" onclick="tog(this)">
+<div class="ch-left">
+<div class="phase-eyebrow">Phase 08 · Operations — ongoing, never-ending</div>
+<div class="phase-name">Monitoring, Drift Detection &amp; Retraining</div>
+<div class="phase-tagline">Production is the beginning, not the end. Data drifts, user behaviour changes, models decay. This phase never ends — it becomes the operational heartbeat of the system.</div>
+</div><div class="toggler">▾</div>
+</div>
+<div class="card-body">
+<div class="itabs">
+<div class="itab act" onclick="itab(this,'p8-ov')">📋 Steps</div>
+<div class="itab" onclick="itab(this,'p8-dom')">🔀 Domain Split</div>
+<div class="itab" onclick="itab(this,'p8-alerts')">🔔 Alert Thresholds</div>
+<div class="itab" onclick="itab(this,'p8-pr')">🤖 Claude Code</div>
+<div class="itab" onclick="itab(this,'p8-dl')">✅ Deliverables</div>
+</div>
+<!-- Phase 08 tab — Steps: what everyone does in this phase --><div class="itpanel show" id="p8-ov">
+<div class="note note-warn"><div class="note-icon">⚠️</div><div class="note-txt"><strong>Critical rule:</strong> Never auto-deploy a retrained model. All retraining triggers generate a candidate model that goes through the Phase 4→5→6→7 pipeline again. Human approval is always required before a retrained model touches production traffic.</div></div>
+<div class="slabel" style="margin-top:18px">Universal monitoring steps</div>
+<div class="steps">
+<div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">System health dashboard — Grafana + Prometheus</div><div class="step-desc">Monitor continuously: API latency (p50/p95/p99), request volume, error rate (4xx and 5xx), CPU/GPU/memory utilisation, prediction throughput. Alert on: p99 latency 2× baseline, error rate &gt;1%, prediction volume drops &gt;20% (may indicate upstream data issue).</div><div class="step-why">System health issues look like model issues. Diagnosing the right problem requires infrastructure metrics alongside model metrics.</div></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Input drift detection — weekly automated run</div><div class="step-desc">Compare incoming production data distribution to training data distribution. PSI (Population Stability Index) for categorical features. KS-test or Jensen-Shannon divergence for numeric features. Run weekly with Evidently or custom scripts. Alert when PSI &gt;0.2 or distribution shift detected.</div><div class="step-why">Input drift is the most common cause of gradual model decay. It is always detectable before performance degradation if you measure it.</div></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">Output performance tracking with ground truth feedback</div><div class="step-desc">As ground truth labels become available (e.g. the outcome occurs), compute performance metrics on the production population. Track: weekly rolling F1/AUC for ML, mAP for CV, or LLM-as-Judge score for Gen AI. Set retraining triggers when performance drops below threshold.</div><div class="step-why">This is the only true measure of production performance. Proxy metrics (distribution checks) are early warning — this is ground truth.</div></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">User feedback loop — collect and analyse</div><div class="step-desc">Embed feedback mechanism: thumbs up/down (Gen AI), analyst corrections (ML), annotation corrections (CV). Log feedback with: model version, prediction, feedback, timestamp, user context. Analyse weekly: feedback rate, feedback type distribution, feedback per model version. Feedback is the richest signal for improvement.</div><div class="step-why">Users see failure modes that automated metrics don't. Structured feedback collection turns user complaints into training data and product improvements.</div></div></div>
+<div class="step"><div class="step-num">5</div><div class="step-content"><div class="step-title">Monthly model health review</div><div class="step-desc">Monthly cadence: present all monitoring metrics to stakeholders. Include: performance trend over the month, top failure categories from feedback, drift summary, cost trends, any incidents and their root causes. This is the governance rhythm for the production model.</div><div class="step-why">Models decay gradually. A monthly review catches slow degradation before it becomes an incident.</div></div></div>
+<div class="step"><div class="step-num">6</div><div class="step-content"><div class="step-title">Define and enforce retraining trigger criteria</div><div class="step-desc">Document the criteria that trigger a retraining cycle: performance drop below threshold (e.g. F1 drops 5% absolute from baseline), PSI &gt;0.25 for &gt;2 weeks, user feedback thumbs-down rate &gt;15%, business-requested update. When triggered: create a new Phase 4 ticket. Never auto-deploy.</div><div class="step-why">Retraining without defined criteria is reactive. Criteria defined here mean retraining happens at the right time — before users complain loudly.</div></div></div>
+</div>
+</div>
+<!-- Phase 08 tab — Domain split: extra work for your domain --><div class="itpanel" id="p8-dom">
+<div class="dsplit">
+<div class="dblock dblock-ml"><div class="dblock-head"><div class="dh-dot"></div>CLASSICAL ML — Drift &amp; Performance</div><div class="dblock-body">
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">PSI + KS-test weekly via Evidently</div><div class="di-desc">Evidently DataDriftReport: PSI per feature, KS-test for numeric distributions. Auto-generate HTML report weekly. Store in object store with date partitioning. Dashboard shows drift trend over time.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Prediction distribution monitoring</div><div class="di-desc">Track: prediction score distribution (should be similar to validation set distribution). Sudden shift in class distribution → upstream data change or bug. Score histogram daily, alert on KL-divergence &gt;0.1.</div></div></div>
+<div class="di"><div class="di-dot"></div><div class="di-content"><div class="di-title">Ground truth feedback loop</div><div class="di-desc">When outcomes are known (e.g. claim was actually fraud): compute actual F1/AUC on labelled production data. Plot performance over time. Retraining trigger: F1 drops &gt;5% absolute from Phase 6 evaluation benchmark.</div></div></div>
+</div></div>
+
+
+</div>
+</div>
+<!-- Phase 08 tab — Alert thresholds: when to act in production --><div class="itpanel" id="p8-alerts">
+<div class="slabel">Alert thresholds by signal and domain</div>
+<table class="etable">
+<thead><tr><th>Signal</th><th>Classical ML</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td><strong>Performance drop</strong> <span style="font-size:9.5px;color:var(--muted)">vs Phase 6 baseline</span></td><td>F1 drop &gt;5% absolute on labelled production data</td><td>PagerDuty alert → investigate root cause → consider retraining</td></tr>
+<tr><td><strong>Input drift</strong> <span style="font-size:9.5px;color:var(--muted)">distribution shift</span></td><td>PSI &gt;0.2 for any key feature, KS-test p &lt;0.01</td><td>Slack alert → data team + ML team notified → investigate</td></tr>
+<tr><td><strong>System health</strong> <span style="font-size:9.5px;color:var(--muted)">infrastructure</span></td><td style="text-align:center">p99 latency &gt;2× baseline OR error rate &gt;1% OR memory &gt;90%</td><td>PagerDuty → on-call engineer</td></tr>
+<tr><td><strong>User feedback</strong> <span style="font-size:9.5px;color:var(--muted)">explicit signals</span></td><td>Analyst correction rate &gt;10% of reviewed predictions</td><td>Weekly review ticket → Product + ML team discussion</td></tr>
+<tr><td><strong>Cost anomaly</strong> <span style="font-size:9.5px;color:var(--muted)">operational cost</span></td><td>Batch job runtime 2× baseline, unexpected data volume spike</td><td>Slack alert → investigate potential abuse or data issue</td></tr>
+</tbody>
+</table>
+<div class="note note-warn" style="margin-top:16px"><div class="note-icon">⚠️</div><div class="note-txt"><strong>Retraining rule:</strong> Any alert that persists for &gt;2 weeks without resolution, or any performance drop exceeding thresholds, initiates a formal retraining review. The review creates a new Phase 4 ticket. The retrained model goes through Phases 4→5→6→7 in full. There are no shortcuts. There is no auto-deployment.</div></div>
+</div>
+<!-- Phase 08 tab — Claude Code: prompts you can copy --><div class="itpanel" id="p8-pr">
+<div class="prompts">
+<div class="pblock pblock-u"><div class="pb-head"><div class="pb-dot"></div><div class="pb-label">UNIVERSAL — MONITORING MODULE + ALERTING + HEALTH REPORT</div><button class="pb-copy" onclick="cp(this)">copy</button></div>
+<div class="pb-code"><span class="cm"># Share: domain type, key metrics to monitor, alert thresholds, team channels</span>
+
+Build src/monitoring/monitor.py — full monitoring module:
+
+1. DRIFT DETECTOR (src/monitoring/drift.py)
+   - Load training reference data distribution from data/processed/train.parquet
+   - PSI computation for categorical + KS-test for numeric features
+   - Save weekly drift report to monitoring/reports/YYYY-MM-DD_drift.html
+   - Return: drift_detected bool, drifted_features list, max_psi float
+
+2. PERFORMANCE TRACKER (src/monitoring/performance.py)
+   - Ingest labelled production data as it arrives (or daily batch)
+   - Compute rolling 7-day metrics vs Phase 6 baseline
+   - Compare to retraining thresholds from configs/monitoring.yaml
+   - Return: metrics_dict, alerts_triggered list
+
+3. ALERT DISPATCHER (src/monitoring/alerts.py)
+   - PagerDuty: p99 latency &gt; 2x baseline, error rate &gt; 1%
+   - Slack #ml-alerts: drift detected, performance drop, feedback spike
+   - Weekly digest email: all metrics, trend charts, open alerts
+
+4. GRAFANA DASHBOARD DEFINITION (infra/grafana/dashboard.json)
+   - System: latency histogram, error rate, request volume
+   - ML: prediction score distribution, performance rolling metrics
+   - Data: drift scores per feature, input volume trend
+   - Cost: tokens/day (GenAI) or infra cost trend (all)
+
+5. HEALTH REPORT GENERATOR (src/monitoring/health_report.py)
+   - Monthly automated report: all metrics, trends, incidents, drift summary
+   - Export as HTML + send to stakeholders
+   - Flag: metrics at risk (approaching threshold), metrics healthy</div>
+</div>
+</div>
+</div>
+<!-- Phase 08 tab — Deliverables: must exist before the next phase --><div class="itpanel" id="p8-dl">
+<div class="del-grid">
+<div class="del del-u">📊 Grafana Dashboard (live, shared with team)</div><div class="del del-u">🔔 Alert Rules (tested, channels configured)</div><div class="del del-u">📋 Monitoring Runbook (what to do per alert)</div><div class="del del-u">📅 Monthly Health Report (first one generated)</div><div class="del del-u">📝 Retraining Trigger Criteria (documented)</div>
+<div class="del del-ml">🟢 ML: Evidently Drift Dashboard + PSI Tracking</div>
+
+
+</div>
+</div>
+</div></div></div>
+</div><!-- end .tl -->
+<!-- TIPS SECTION -->
+<div class="tips-section">
+<div class="tips-title">★ Quick Reference Tips for the Team</div>
+<div class="tips-grid">
+<div class="tip-card"><div class="tip-icon">📄</div><div class="tip-title">CLAUDE.md is sacred</div><div class="tip-body">Create it in Phase 2 as the first file in the repo. Keep it updated every sprint. Every team member adds their conventions. It's the living memory of the project — without it, every Claude Code session starts cold.</div></div>
+<div class="tip-card"><div class="tip-icon">🧪</div><div class="tip-title">Eval harness before modelling</div><div class="tip-body">Build <code>src/evals/eval.py</code> in Phase 3 before writing a single model line. Lock the test set. Run the baseline. Eval built after modelling is biased. Eval built before is honest.</div></div>
+<div class="tip-card"><div class="tip-icon">🌿</div><div class="tip-title">One branch per phase per experiment</div><div class="tip-body"><code>phase-04/lgbm-v1-baseline</code>, <code>phase-04/lgbm-v2-no-leakage</code>. Never experiment on main. Each experiment is atomic, reviewable, and attributable.</div></div>
+<div class="tip-card"><div class="tip-icon">✅</div><div class="tip-title">Plan → approve → execute</div><div class="tip-body">Before running long tasks in Claude Code: ask it to describe the plan first. Review the plan. Then approve execution. Catching a wrong plan before execution saves time. Catching it after execution costs twice as much.</div></div>
+<div class="tip-card"><div class="tip-icon">📐</div><div class="tip-title">Calibration matters [ML]</div><div class="tip-body">If your model outputs probability scores and they're used for decision-making: check ECE (Expected Calibration Error). A model that says "70% confident" should be right 70% of the time. Overconfident models cause costly wrong decisions.</div></div>
+
+
+<div class="tip-card"><div class="tip-icon">🚦</div><div class="tip-title">Eval gate in CI is non-negotiable</div><div class="tip-body">The eval harness must run in CI on every PR. If performance metrics drop below Phase 1 thresholds, the build fails — automatically. This is the line that separates teams that ship quality from teams that ship regressions.</div></div>
+</div>
+</div>
+<script>
+function tog(hd){
+  const card=hd.closest('.card');
+  card.classList.toggle('open');
+}
+
+function itab(tab, pid){
+  const card=tab.closest('.card');
+  card.querySelectorAll('.itab').forEach(t=>t.classList.remove('act'));
+  card.querySelectorAll('.itpanel').forEach(p=>p.classList.remove('show'));
+  tab.classList.add('act');
+  const panel=card.querySelector('#'+pid);
+  if(panel)panel.classList.add('show');
+}
+
+function jmp(i){
+  const ph=document.getElementById('ph'+i);
+  if(!ph)return;
+  ph.scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>{
+    const card=ph.querySelector('.card');
+    if(card&&!card.classList.contains('open')){
+      card.classList.add('open');
+    }
+  },350);
+  document.querySelectorAll('.tbp').forEach((t,idx)=>{
+    t.classList.toggle('act',idx===i);
+  });
+}
+
+function cp(btn){
+  const code=btn.closest('.pblock').querySelector('.pb-code');
+  if(!code)return;
+  navigator.clipboard.writeText(code.innerText||code.textContent).then(()=>{
+    const orig=btn.textContent;
+    btn.textContent='copied!';
+    setTimeout(()=>btn.textContent=orig,1600);
+  });
+}
+
+function showEval(domain,tabEl){
+  const container=tabEl.closest('.itpanel');
+  container.querySelectorAll('.et').forEach(t=>t.className='et');
+  container.querySelectorAll('.epanel').forEach(p=>p.classList.remove('show'));
+  const panelMap={ml:'eval-ml',cv:'eval-cv',gen:'eval-gen',aps:'eval-aps'};
+  const classMap={ml:'eml',cv:'ecv',gen:'egen',aps:'eaps'};
+  tabEl.classList.add(classMap[domain]||'eml');
+  const panel=container.querySelector('#'+panelMap[domain]);
+  if(panel)panel.classList.add('show');
+}
+
+// Topbar scroll highlight
+window.addEventListener('scroll',()=>{
+  const phases=Array.from({length:8},(_,i)=>document.getElementById('ph'+i));
+  const scrollY=window.scrollY+120;
+  let active=0;
+  phases.forEach((ph,i)=>{
+    if(ph&&ph.offsetTop<=scrollY)active=i;
+  });
+  document.querySelectorAll('.tbp').forEach((t,i)=>{
+    t.classList.toggle('act',i===active);
+  });
+},{passive:true});
+
+// Init: show first eval tab (Gen AI default)
+document.addEventListener('DOMContentLoaded',()=>{
+  const genTab=document.getElementById('etab-gen');
+  if(genTab)genTab.classList.add('eml');
+});
+</script>
+</body>
+</html>

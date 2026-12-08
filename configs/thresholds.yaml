@@ -1,0 +1,5 @@
+# Pass/fail bar, agreed in Phase 1 BEFORE seeing results. Starting values from the workflow.
+roc_auc: {min: 0.80}
+pr_auc: {min: 0.75}                # imbalanced problems
+ece: {max: 0.05}                   # calibration
+fairness_group_delta: {max: 0.05}

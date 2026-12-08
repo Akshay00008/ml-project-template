@@ -1,0 +1,6 @@
+# When to raise an alert in production.
+f1_drop_absolute: 0.05
+psi: {alert: 0.20, retrain: 0.25}
+ks_p_value: 0.01
+p99_latency_multiplier: 2.0
+error_rate: 0.01

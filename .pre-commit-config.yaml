@@ -1,0 +1,5 @@
+# Runs checks before each commit. Enable once with: pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - {id: ruff, name: ruff, entry: ruff check, language: system, types: [python]}

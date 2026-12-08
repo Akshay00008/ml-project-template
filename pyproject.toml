@@ -1,0 +1,40 @@
+# Project metadata and dependencies.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ml-project-template"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+# Tools needed by CI and developers.
+dev = ["pytest", "pytest-cov", "ruff", "mypy", "pre-commit"]
+# Libraries for this domain. Trim the list and pin versions in Phase 02.
+domain = [
+    "pandas",
+    "numpy",
+    "scikit-learn",
+    "lightgbm",
+    "xgboost",
+    "optuna",
+    "shap",
+    "pandera",
+    "fairlearn",
+    "evidently",
+    "mlflow",
+    "fastapi",
+    "uvicorn",
+]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120

@@ -1,0 +1,11 @@
+# Data and training settings. Fill the <...> values in Phase 2/3.
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  target_column: <target>          # what the model predicts
+  date_column: null                # set this to force a time-based split
+split: {train: 0.70, val: 0.15, test: 0.15}
+training:
+  seed: 42
+  cv_folds: 5
+  primary_metric: <metric>         # must trace to the business KPI

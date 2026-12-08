@@ -1,0 +1,32 @@
+# Continuous integration: runs on every pull request and on main.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -e ".[dev]"      # use ".[dev,domain]" once your code imports domain libraries
+      - run: ruff check src tests
+      - run: mypy src
+      # Set the repository variable COVERAGE_MIN to 80 from Phase 05.
+      - run: pytest --cov=src --cov-fail-under=${{ vars.COVERAGE_MIN || '0' }}
+
+  eval_gate:
+    # Off until the harness exists (Phase 03): set the repository variable EVAL_GATE_ENABLED=true.
+    # CI scores the VALIDATION set. The locked test set is used once, by hand, in Phase 06.
+    if: vars.EVAL_GATE_ENABLED == 'true'
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -e ".[dev,domain]"
+      - run: python -m src.evals.eval --set val   # must exit non-zero if below configs/thresholds.yaml

@@ -1,0 +1,4 @@
+# Keep line endings consistent and treat Office files as binary.
+* text=auto eol=lf
+*.pptx binary
+*.xlsx binary

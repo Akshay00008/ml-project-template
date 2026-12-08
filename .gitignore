@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+# Secrets: never commit
+.env
+# Data and model files are versioned outside git (DVC, object store, registry)
+data/raw/*
+data/processed/*
+!data/raw/README.md
+!data/processed/README.md
+models_store/
+mlruns/
+wandb/
+*.pkl
+*.joblib
+*.pt
+*.onnx
+.ipynb_checkpoints/
